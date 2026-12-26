@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NARVISION: arquivo modificado/adicionado ao derivar do JOTV (base 33f46eb). -->
+<resources>
+    <color name="narvision_icon_background">#100F21</color>
+    <color name="narvision_brand_primary">#B69CFF</color>
+    <color name="narvision_brand_accent">#8D63F5</color>
+    <color name="narvision_brand_on_dark">#F8F7FF</color>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NARVISION: arquivo modificado/adicionado ao derivar do JOTV (base 33f46eb). -->
+<resources>
+    <string name="tmdb_attribution" translatable="false">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
+</resources>

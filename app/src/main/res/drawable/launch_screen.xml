@@ -1,0 +1,2 @@
+<!-- NARVISION: arquivo modificado/adicionado ao derivar do JOTV (base 33f46eb). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@drawable/ic_launcher_background"/><item android:width="160dp" android:height="160dp" android:gravity="center" android:drawable="@drawable/narvision_splash_symbol"/></layer-list>

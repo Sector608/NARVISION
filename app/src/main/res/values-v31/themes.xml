@@ -1,0 +1,2 @@
+<!-- NARVISION: arquivo modificado/adicionado ao derivar do JOTV (base 33f46eb). -->
+<resources><style name="Theme.JoabTV" parent="android:Theme.Material.NoActionBar"><item name="android:windowSplashScreenBackground">#100F21</item><item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item><item name="android:windowBackground">@drawable/launch_screen</item><item name="android:statusBarColor">#100F21</item><item name="android:navigationBarColor">#100F21</item></style></resources>

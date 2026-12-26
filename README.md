@@ -2,14 +2,40 @@
 
 ![NARVISION](assets/narvision.png)
 
-NARVISION é um projeto de aplicativo Android para organizar e explorar filmes, séries e outras fontes de entretenimento configuradas pelo usuário.
+Aplicativo Android de entretenimento, com interface para celular, tablet e TV.
+Projeto independente de Sector608, derivado do [JOTV](https://github.com/LucasR0cha/JOTV-Android), de LucasR0cha e colaboradores.
 
-Voltado a celulares, tablets e dispositivos de TV compatíveis com Android.
+## Download
 
-**Em desenvolvimento. Ainda não há uma versão pública para download.**
+[Baixar a versão de testes](https://github.com/Sector608/NARVISION/releases/latest)
 
-## Origem e licença
+Esta é uma versão inicial para testes. Android 6.0 ou superior; compatibilidade depende do aparelho.
+Para atualizar, instale sobre a versão anterior sem desinstalar. O Android solicita confirmação da instalação.
 
-Projeto derivado do [JOTV, de LucasR0cha](https://github.com/LucasR0cha/JOTV-Android), com identidade independente. Os créditos do projeto original são preservados. Não há vínculo oficial ou endosso do autor original.
+## Recursos
 
-Licença [Apache 2.0](LICENSE). Consulte também os [créditos](NOTICE).
+- Catálogos, busca, detalhes e trailers.
+- Add-ons configuráveis, seleção de fontes e reprodução.
+- Favoritos, histórico e continuidade de reprodução.
+- Perfis e controle parental básico por classificação e PIN, ainda em evolução.
+- Interface por toque ou controle remoto e consulta de atualizações do NARVISION.
+
+O aplicativo não fornece filmes, séries, listas de canais ou add-ons de terceiros pré-configurados.
+Use somente conteúdos e serviços aos quais você tenha acesso autorizado.
+
+## Compilação
+
+Requer JDK 17 ou superior compatível, Android SDK 35 e Build Tools 34.0.0.
+Use o Gradle Wrapper: `./gradlew :app:assembleDebug` (Windows: `gradlew.bat`).
+A chave TMDB não acompanha os fontes. Para uma compilação própria, configure sua chave em arquivo local ignorado conforme `tools/build_private.py`, ou informe-a nas configurações do aplicativo.
+Não envie chaves, tokens ou arquivos de assinatura ao repositório.
+
+## Créditos e licenças
+
+O código original do JOTV é Apache 2.0; sua licença e autoria estão preservadas em [LICENSE](LICENSE) e [NOTICE](NOTICE).
+O conjunto distribuído inclui NewPipeExtractor (GPLv3 ou posterior), Rhino (MPL 2.0) e outros componentes com termos próprios.
+Consulte [os avisos de terceiros](THIRD_PARTY_NOTICES.md) e os textos em `licenses/`.
+Os fontes correspondentes dos componentes copyleft acompanham a Release. A licença Apache não substitui as licenças desses componentes.
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+Sem vínculo oficial ou endosso do projeto JOTV ou dos serviços integrados.

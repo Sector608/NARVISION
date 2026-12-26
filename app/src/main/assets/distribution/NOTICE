@@ -1,0 +1,16 @@
+NARVISION
+Projeto independente de Sector608, derivado do JOTV de LucasR0cha e colaboradores.
+Base original: 33f46eb2e238b3eb86055e684685850255462f79.
+Preservados os direitos e avisos dos autores originais sob Apache License 2.0.
+Modificações descritas em MODIFICATIONS.md; os avisos nos arquivos identificam alterações do fork.
+Sem vínculo oficial ou endosso do projeto original, TMDB ou serviços integrados.
+
+Os termos próprios de bibliotecas, fontes e artes permanecem aplicáveis.
+NewPipeExtractor é GPLv3-or-later; Rhino é MPL 2.0.
+Não interpretar a licença Apache do código original como licença única de toda a APK.
+Consultar THIRD_PARTY_NOTICES.md e os textos preservados em licenses/ e app/src/main/assets/.
+
+TMDB: This product uses the TMDB API but is not endorsed or certified by TMDB.
+Logo TMDB e atribuição: app/src/main/assets/tmdb/NOTICE.txt.
+
+Distribuição de testes 0.2.0. O conjunto abrangido pela GPL é oferecido sob GPLv3 ou posterior; preservados os avisos Apache e demais termos próprios.

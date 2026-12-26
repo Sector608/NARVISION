@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img"><title>NARVISION monochrome dark symbol</title><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20183B"/><stop offset="1" stop-color="#0E1020"/></linearGradient>
+<linearGradient id="n" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#C5B0FF"/></linearGradient>
+<linearGradient id="orbit" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#7453E6"/><stop offset=".52" stop-color="#B196FF"/><stop offset="1" stop-color="#E1D5FF"/></linearGradient>
+<linearGradient id="word" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#CAB8FF"/><stop offset="1" stop-color="#AA89FF"/></linearGradient>
+</defs><g transform="rotate(-32 128 128)" fill="none" stroke-linecap="round"><path d="M25 128 A103 45 0 0 1 231 128" stroke="#1B172D" stroke-width="7" opacity=".78"/></g><path d="M75 71 H101 L154 135 V71 H181 V185 H155 L102 121 V185 H75 Z" fill="#1B172D"/><g transform="rotate(-32 128 128)" fill="none" stroke-linecap="round"><path d="M25 128 A103 45 0 0 0 100 171" stroke="#1B172D" stroke-width="9"/><path d="M155 171 A103 45 0 0 0 231 128" stroke="#1B172D" stroke-width="9"/></g><path d="M206 65 L225 72 L207 83 Z" fill="#1B172D" stroke="#1B172D" stroke-width="2" stroke-linejoin="round"/></svg>
