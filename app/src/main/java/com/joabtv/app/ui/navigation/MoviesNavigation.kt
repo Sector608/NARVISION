@@ -361,12 +361,11 @@ fun MoviesNavigation(
                     movieCache[cacheKey(item.tmdbId, item.type)] = item
                     navController.navigate(MoviesRoute.Detail.create(item.embedId, item.tmdbId, item.type))
                 }
-                if (isTV) com.joabtv.app.ui.tv.TvDiscoverScreen(onItemClick = openItem, onOpenLive = { navController.navigate(MoviesRoute.Live.route) })
+                if (isTV) com.joabtv.app.ui.tv.TvDiscoverScreen(onItemClick = openItem)
                 else DiscoverScreen(
                         onItemClick = openItem,
                         onBack = { navController.popBackStack() },
                         columns = 3,
-                        onOpenLive = { navController.navigate(MoviesRoute.Live.route) },
                     )
             }
 

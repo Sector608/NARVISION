@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.movies
 
 import androidx.lifecycle.ViewModel
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -42,14 +42,7 @@ class DiscoverViewModel @Inject constructor(
     private val prefs: PlatformPrefs,
     private val stremio: StremioAddonService,
     private val addonMetas: AddonMetaResolver,
-    private val live: com.joabtv.app.data.live.LiveTvRepository,
 ) : ViewModel() {
-
-    /** Algum addon ligado tem canais de TV. Aí o Descobrir oferece o atalho para a aba Ao vivo, onde esses canais moram. */
-    val liveAvailable: StateFlow<Boolean> = live.state
-        .map { st -> st.sources.any { it.type == com.joabtv.app.data.live.LiveSourceType.ADDON && it.enabled } }
-        .distinctUntilChanged()
-        .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), false)
 
     enum class Kind { MOVIE, SERIES }
 

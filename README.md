@@ -7,7 +7,7 @@ Projeto independente de Sector608, derivado do [JOTV](https://github.com/LucasR0
 
 ## Download
 
-[Baixar a versão de testes](https://github.com/Sector608/NARVISION/releases/latest)
+[Baixar a versão de testes](https://github.com/Sector608/NARVISION/releases/latest) · [Histórico de alterações](CHANGELOG.md)
 
 Esta é uma versão inicial para testes. Android 6.0 ou superior; compatibilidade depende do aparelho.
 Para atualizar, instale sobre a versão anterior sem desinstalar. O Android solicita confirmação da instalação.
@@ -29,6 +29,11 @@ Requer JDK 17 ou superior compatível, Android SDK 35 e Build Tools 34.0.0.
 Use o Gradle Wrapper: `./gradlew :app:assembleDebug` (Windows: `gradlew.bat`).
 A chave TMDB não acompanha os fontes. Para uma compilação própria, configure sua chave em arquivo local ignorado conforme `tools/build_private.py`, ou informe-a nas configurações do aplicativo.
 Não envie chaves, tokens ou arquivos de assinatura ao repositório.
+
+## Desenvolvimento
+
+Desenvolvido com assistência do **Codex, da OpenAI**, em um fluxo de *vibe coding*.
+O projeto é mantido por **Sector608**. Esse crédito descreve o uso da ferramenta de IA; não representa participação oficial ou endosso da OpenAI.
 
 ## Créditos e licenças
 
