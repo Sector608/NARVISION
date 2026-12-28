@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.data.remote
 
 import com.google.gson.Gson
@@ -248,12 +249,10 @@ class StremioAddonService @Inject constructor(
             if (tmdbId > 0) add(idFor("tmdb:$tmdbId"))
         }
 
-        var streams: List<StremioStreamDto> = emptyList()
-        for (id in candidates) {
-            val body = fetchStreams(encodePath("$base/stream/$type/$id.json")) ?: continue
-            val resp = runCatching { gson.fromJson(body, StremioStreamResponse::class.java) }.getOrNull()
-            if (!resp?.streams.isNullOrEmpty()) { streams = resp!!.streams; break }
-        }
+        val streams = queryStreamCandidates(candidates,
+            fetch = { id -> fetchStreamBody(client, encodePath("$base/stream/$type/$id.json")) },
+            parse = { body -> gson.fromJson(body, StremioStreamResponse::class.java)?.streams.orEmpty() },
+        )
         if (streams.isEmpty()) return@coroutineScope emptyList()
 
         val addonName = nomeD.await() ?: hostOf(base)
@@ -318,27 +317,6 @@ class StremioAddonService @Inject constructor(
 
     private fun hint(hints: com.google.gson.JsonElement?, key: String): String? =
         hints?.takeIf { it.isJsonObject }?.asJsonObject?.get(key)?.takeIf { it.isJsonPrimitive }?.asString
-
-    /**
-     * GET do endpoint de stream. UMA repetição quando o host devolve 502/503/504, que é o
-     * cold start de hospedagem grátis (UnioFlix no baby-beamup responde 504 na 1ª chamada e
-     * entrega normal na 2ª). Erro de rede ou 404 NÃO repete, pra addon morto não segurar a lista.
-     */
-    private fun fetchStreams(url: String): String? {
-        repeat(2) { attempt ->
-            val r = runCatching {
-                client.newCall(Request.Builder().url(url).build()).execute().use {
-                    if (it.isSuccessful) it.body?.string() to it.code else null to it.code
-                }
-            }.getOrNull() ?: return null
-            val (body, code) = r
-            if (body != null) return body
-            val coldStart = code == 502 || code == 503 || code == 504
-            if (!coldStart || attempt == 1) return null
-            Thread.sleep(2_500)
-        }
-        return null
-    }
 
     /** Busca em vários addons EM PARALELO — um addon morto/lento não bloqueia os outros. */
     suspend fun getStreamsFrom(

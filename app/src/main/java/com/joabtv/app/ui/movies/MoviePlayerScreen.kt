@@ -493,7 +493,7 @@ private fun PlayerSourceEffects(s: PlayerSession) = with(s) {
                     streamUrl?.let { playedUrls += it }
                     switching = false // novo episódio no ar, tira o loading da troca
                 }
-                if (state == Player.STATE_ENDED) playbackEnded = true
+                if (state == Player.STATE_ENDED && exoPlayer.mediaItemCount > 0) playbackEnded = true
             }
             // Linha seek do registro do PlayCache. Sai também com o cache desligado, para comparar.
             override fun onPositionDiscontinuity(old: Player.PositionInfo, new: Player.PositionInfo, reason: Int) {
@@ -527,7 +527,7 @@ private fun PlayerSourceEffects(s: PlayerSession) = with(s) {
                             if (recovery != null) {
                                 sniffedMime[uri] = recovery.mimeType
                                 adaptiveRetry = uri to recovery
-                                pendingSeekMs = maxOf(pendingSeekMs, position); didSeek = false
+                                pendingSeekMs = sourceResumePosition(position, pendingSeekMs); didSeek = false
                                 reloadToken++
                             } else movieErrored = true
                         }
@@ -544,7 +544,7 @@ private fun PlayerSourceEffects(s: PlayerSession) = with(s) {
                     if (pb != null && url != null && pb.alt + 1 < pb.alts) {
                         usenetSkip = url to pb.alt + 1
                         toastMsg = (failReason?.let { "$it. Tentando" } ?: "Essa cópia falhou. Tentando") + " a de outro indexador."
-                        pendingSeekMs = maxOf(pendingSeekMs, position); didSeek = false
+                        pendingSeekMs = sourceResumePosition(position, pendingSeekMs); didSeek = false
                         reloadToken++
                         return
                     }
@@ -736,8 +736,8 @@ private fun PlayerPlaybackEffects(s: PlayerSession) = with(s) {
     }
     // Auto-hide dos controles. Vale também com o foco num botão da fileira (antes ficava para sempre), e cada seta entre os
     // botões recomeça a contagem. Pausado continua à vista.
-    LaunchedEffect(controlsVisible, isPlaying, streamUrl, chipFocused, chipIdx) {
-        if (controlsVisible && (isPlaying || streamUrl == null)) { delay(4500); controlsVisible = false; chipFocused = false }
+    LaunchedEffect(controlsVisible, isPlaying, streamUrl, chipFocused, chipIdx, skipFocused) {
+        if (controlsVisible && (isPlaying || streamUrl == null)) { delay(4500); controlsVisible = false; chipFocused = false; skipFocused = false }
     }
 
     // Pausa em background + SALVA o progresso no ON_STOP (app minimizado/morto pelo SO) — senão
@@ -811,7 +811,7 @@ private fun PlayerPlaybackEffects(s: PlayerSession) = with(s) {
             if (streamUrl != null) return
             val index = automaticIndex(currentSources, season, episode, preferUrl = resumeUrl, early = !done)
             if (index >= 0) applyMovieSource(index)
-            else if (done) sourceFailed = true
+            else if (done) { switching = false; sourceFailed = true }
         }
         val cached = episodeVm.cachedEpisodeSources(tmdbId, season, episode)
         val all = cached ?: episodeVm.stremioEpisodeSourcesProgressive(tmdbId, season, episode) { merge(it, false) }
@@ -834,7 +834,7 @@ private fun PlayerPlaybackEffects(s: PlayerSession) = with(s) {
     LaunchedEffect(movieErrored) {
         if (!movieErrored) return@LaunchedEffect
         movieErrored = false
-        if (!nextMovieSource()) sourceFailed = true
+        if (!nextMovieSource()) { switching = false; sourceFailed = true }
     }
 
     val stalled = movieStarted && buffering && !paused
@@ -942,6 +942,7 @@ private fun PlayerScreenContent(s: PlayerSession) = with(s) {
     val focusRequester = remember { FocusRequester() }
     // Root é dono do foco (D-pad), inclusive enquanto a fonte ainda está sendo resolvida.
     LaunchedEffect(activeUrl, streamUrl, sourceFailed) { if (!sourceFailed && !showNextPrompt) runCatching { focusRequester.requestFocus() } }
+    LaunchedEffect(skipButtonVisible) { if (!skipButtonVisible) skipFocused = false }
 
     Box(
         Modifier
@@ -1056,26 +1057,41 @@ private fun PlayerScreenContent(s: PlayerSession) = with(s) {
                         else -> false
                     }
                 }
-                // Barra de chips focada (D-pad): ←→ navega, OK executa, ↑/Back sai.
+                // Foco virtual do botão de pular, como a barra de chips. Nunca age com controles ocultos.
+                if (skipFocused && skipButtonVisible) {
+                    return@onKeyEvent when (kc) {
+                        KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { skipFocused = false; skipCurrentSegment(); true }
+                        KeyEvent.KEYCODE_DPAD_DOWN -> { skipFocused = false; chipFocused = tvChips.isNotEmpty(); chipIdx = 0; true }
+                        KeyEvent.KEYCODE_DPAD_UP -> { skipFocused = false; if (sourceActions.size > 1) openDpadPanel("sources"); true }
+                        KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> { skipFocused = false; true }
+                        else -> true
+                    }
+                }
+                // Barra de chips focada (D-pad): ←→ navega, OK executa, ↑ seleciona pular quando disponível.
                 if (chipFocused) {
                     val n = tvChips.size
                     return@onKeyEvent when (kc) {
                         KeyEvent.KEYCODE_DPAD_LEFT -> { if (n > 0) chipIdx = (chipIdx - 1 + n) % n; controlsVisible = true; true }
                         KeyEvent.KEYCODE_DPAD_RIGHT -> { if (n > 0) chipIdx = (chipIdx + 1) % n; controlsVisible = true; true }
                         KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { tvChips.getOrNull(chipIdx)?.onRun?.invoke(); controlsVisible = true; true }
-                        KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> { chipFocused = false; true }
+                        KeyEvent.KEYCODE_DPAD_UP -> { chipFocused = false; skipFocused = skipButtonVisible; true }
+                        KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> { chipFocused = false; true }
                         else -> true
                     }
                 }
                 when (kc) {
                     KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-                        if (controlsVisible || !skipCurrentSegment()) togglePlay()
+                        togglePlay()
                         true
                     }
                     KeyEvent.KEYCODE_DPAD_LEFT -> { seekBy(-10_000); true }
                     KeyEvent.KEYCODE_DPAD_RIGHT -> { seekBy(10_000); true }
                     // CIMA abre o painel de Fontes + Episódios (D-pad navegável).
-                    KeyEvent.KEYCODE_DPAD_UP -> { if (sourceActions.size > 1) openDpadPanel("sources"); true }
+                    KeyEvent.KEYCODE_DPAD_UP -> {
+                        if (skipButtonVisible) skipFocused = true
+                        else if (sourceActions.size > 1) openDpadPanel("sources")
+                        true
+                    }
                     // BAIXO foca a barra de chips (Zoom/Velocidade/Legendas/Áudio/Fontes).
                     KeyEvent.KEYCODE_DPAD_DOWN -> { controlsVisible = true; if (tvChips.isNotEmpty()) { chipFocused = true; chipIdx = 0 }; true }
                     KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD -> { playNextEpisode(); true }
@@ -1172,7 +1188,7 @@ private fun PlayerScreenContent(s: PlayerSession) = with(s) {
                     calculateActiveSegment(skipSegs, introMark, type, curEpisode, introSkippedEp, position)
                 }
                 AnimatedVisibility(
-                    visible = movieStarted && curActiveSeg != null && !inPip && !locked && !sourcePanelOpen && !syncBarOpen && !sourceFailed,
+                    visible = skipButtonVisible,
                     enter = fadeIn(), exit = fadeOut(),
                     modifier = Modifier.align(Alignment.BottomEnd).zIndex(3f),
                 ) {
@@ -1183,7 +1199,10 @@ private fun PlayerScreenContent(s: PlayerSession) = with(s) {
                         val height = LocalConfiguration.current.screenHeightDp.dp
                         val inset = ((if (controlsVisible) controlsHeight + 12.dp else 34.dp) + captionGap)
                             .coerceAtMost((height - 144.dp).coerceAtLeast(16.dp))
-                        SkipIntroButton(raised = controlsVisible, label = seg.label, bottomInset = inset) { skipCurrentSegment() }
+                        SkipIntroButton(raised = true, label = seg.label, bottomInset = inset,
+                            focusedByDpad = skipFocused && skipButtonVisible, virtualFocus = isTv,
+                            enabled = skipButtonVisible,
+                        ) { skipFocused = false; skipCurrentSegment() }
                     }
                 }
 
@@ -1269,6 +1288,9 @@ private fun PlayerScreenContent(s: PlayerSession) = with(s) {
                         isTv = isTv,
                         tvChips = tvChips,
                         tvChipIdx = if (chipFocused) chipIdx else -1,
+                        tvTimelineFocused = isTv && controlsVisible && !chipFocused && !skipFocused &&
+                            !locked && !inPip && !sourcePanelOpen && !syncBarOpen && !showNextPrompt &&
+                            !sourceFailed && !imagePanelOpen && !casting,
                         resolution = videoQualityLabel,
                         formatTags = currentSources.getOrNull(currentSourceIdx)?.let { source ->
                             releaseInfo(source.stream ?: com.joabtv.app.data.remote.StremioStream(source.label, source.url, source.addon), title).tags
@@ -1345,7 +1367,7 @@ private fun PlayerScreenContent(s: PlayerSession) = with(s) {
         // As ações continuam acessíveis quando a fonte falha.
         if (sourceFailed) SourceFailedOverlay(
             onSources = { sourceFailed = false; openDpadPanel("sources") },
-            onRetry = { sourceFailed = false; usenetSkip = null; pendingSeekMs = position; didSeek = false; reloadToken++ },
+            onRetry = { sourceFailed = false; usenetSkip = null; pendingSeekMs = sourceResumePosition(position, pendingSeekMs); didSeek = false; reloadToken++ },
             onBack = onBack,
             reason = failReason,
         )
@@ -1448,6 +1470,10 @@ internal class PlayerSession(
     var sourcePanelIdx by mutableIntStateOf(0) // foco D-pad no painel, zera ao abrir ou fechar
     // Barra de chips (Zoom/Velocidade/Legendas/Áudio/Fontes) navegável por D-pad na TV.
     var chipFocused by run { mutableStateOf(false) }
+    var skipFocused by run { mutableStateOf(false) }
+    val skipButtonVisible: Boolean get() = controlsVisible && movieStarted && !inPip && !locked &&
+        !sourcePanelOpen && !syncBarOpen && !sourceFailed && !showNextPrompt && !imagePanelOpen && !casting &&
+        calculateActiveSegment(skipSegs, introMark, type, curEpisode, introSkippedEp, position) != null
     var chipIdx by run { mutableIntStateOf(0) }
     // Tipo do painel D-pad aberto: "sources" | "subs" | "audio".
     var panelKind by run { mutableStateOf("sources") }
@@ -2328,6 +2354,7 @@ internal class PlayerSession(
         movieErrored = false
         sourceFailed = false
         exoPlayer.stop()
+        exoPlayer.clearMediaItems() // não transportar posição/duração do episódio anterior
         reloadToken++
         curSeason = targetSeason
         curEpisode = targetEp
@@ -2423,7 +2450,7 @@ internal class PlayerSession(
         // (o "continuar assistindo"). Sem isso a troca de fonte zerava o progresso salvo.
         val live = runCatching { exoPlayer.currentPosition }.getOrDefault(0L).coerceAtLeast(0L)
         val keep = maxOf(live, position.coerceAtLeast(0L))
-        pendingSeekMs = if (keep > 0) keep else pendingSeekMs
+        pendingSeekMs = sourceResumePosition(keep, pendingSeekMs)
         didSeek = false
         movieStarted = false
         movieErrored = false

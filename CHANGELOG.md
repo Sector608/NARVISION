@@ -1,5 +1,20 @@
 # Histórico de alterações
 
+## 0.2.3
+
+- Na TV, Play/Pause tem fundo escuro sem seleção e destaque branco somente quando selecionado.
+- A timeline mostra o marcador maior e a barra mais espessa ao receber a seleção do controle remoto.
+- Ao selecionar outro controle, a timeline retorna à aparência discreta.
+
+## 0.2.2
+
+- Corrigida a retomada ao repetir uma fonte que falhou antes de iniciar a reprodução.
+- Corrigidos estados de troca de fonte/episódio e o reaproveitamento indevido do tempo do episódio anterior.
+- Busca de fontes de filmes em paralelo com os detalhes quando o IMDb já é conhecido.
+- Addons sem resposta não repetem toda a espera com outro identificador; resposta vazia mantém a alternativa TMDB.
+- Botões de pular trechos aparecem somente junto dos controles do player.
+- Na TV, o botão de pular fica escuro sem seleção e branco quando selecionado pelo controle.
+
 ## 0.2.1
 
 - Removida a opção **TV ao vivo** dos filtros de **Descobrir**, no celular e na TV.

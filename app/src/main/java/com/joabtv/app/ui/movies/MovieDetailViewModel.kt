@@ -275,17 +275,18 @@ class MovieDetailViewModel @Inject constructor(
                     async { runCatching { stremio.getStreams(addon, "movie", "", tmdbId = tmdbId, pluginSearch = pluginSearch) }.getOrDefault(emptyList()) }
                 }
 
-                // Busca o detalhe PRIMEIRO — /movie/{id} inclui imdb_id (rápido, ~500ms).
-                val detailDto = if (apiKey.isNotBlank() && tmdbId > 0) {
-                    runCatching { tmdb.getMovieDetail(tmdbId, apiKey = apiKey) }.getOrNull()
-                } else null
+                // Metadados em paralelo: um IMDb já conhecido libera a busca de fontes imediatamente.
+                val detailJob = async {
+                    if (apiKey.isNotBlank() && tmdbId > 0) {
+                        runCatching { tmdb.getMovieDetail(tmdbId, apiKey = apiKey) }.getOrNull()
+                    } else null
+                }
 
                 // Resolve IMDB ID: 1) embedId já é "tt...", 2) imdb_id do detail, 3) external_ids
                 val resolvedEmbedId = when {
                     embedId.startsWith("tt") -> embedId
-                    detailDto?.imdbId?.startsWith("tt") == true -> detailDto.imdbId!!
-                    apiKey.isNotBlank() && tmdbId > 0 ->
-                        runCatching { tmdb.getMovieExternalIds(tmdbId, apiKey).imdbId }
+                    apiKey.isNotBlank() && tmdbId > 0 -> detailJob.await()?.imdbId?.takeIf { it.startsWith("tt") }
+                        ?: runCatching { tmdb.getMovieExternalIds(tmdbId, apiKey).imdbId }
                             .getOrNull()?.takeIf { it.startsWith("tt") } ?: embedId
                     else -> embedId
                 }
@@ -317,6 +318,7 @@ class MovieDetailViewModel @Inject constructor(
                     }
                 }
 
+                val detailDto = detailJob.await()
                 val detail = detailDto?.toMovieItem(resolvedEmbedId)
                 adoptPoster(detail?.posterUrl)
                 val castList = detailDto?.credits?.cast.orEmpty()

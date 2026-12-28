@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.movies
 
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -31,6 +32,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
@@ -96,9 +98,16 @@ internal fun CastingOverlay(title: String) {
     }
 }
 
-/** Botão Pular abertura (.pl-skip). Branco com texto escuro. */
+/** Mesmo foco branco dos demais controles; sem seleção usa a superfície escura do tema. */
 @Composable
-internal fun SkipIntroButton(raised: Boolean, label: String = "Pular abertura", bottomInset: Dp? = null, onClick: () -> Unit) {
+internal fun SkipIntroButton(
+    raised: Boolean, label: String = "Pular abertura", bottomInset: Dp? = null,
+    focusedByDpad: Boolean = false, virtualFocus: Boolean = false, enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val selected = enabled && (focused || focusedByDpad)
+    val foreground = if (selected) TextOnLight else TextPrimary
     Row(
         Modifier
             // O vídeo ocupa a tela toda, inclusive o recorte da câmera. O botão fica fora dele.
@@ -106,15 +115,18 @@ internal fun SkipIntroButton(raised: Boolean, label: String = "Pular abertura", 
             .padding(end = 20.dp, bottom = bottomInset ?: if (raised) 150.dp else 34.dp)
             .heightIn(min = 48.dp)
             .shadow(10.dp, RoundedCornerShape(14.dp))
+            .onFocusChanged { focused = it.isFocused }
+            .focusProperties { canFocus = enabled && !virtualFocus }
             .clip(RoundedCornerShape(14.dp))
-            .background(Color.White.copy(alpha = 0.95f))
-            .clickable(role = Role.Button, onClick = onClick)
+            .background(if (selected) Color.White else Surface)
+            .border(1.dp, if (selected) Color.White else Border, RoundedCornerShape(14.dp))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(Icons.Default.SkipNext, null, tint = TextOnLight, modifier = Modifier.size(20.dp))
-        Text(label, color = TextOnLight, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+        Icon(Icons.Default.SkipNext, null, tint = foreground, modifier = Modifier.size(20.dp))
+        Text(label, color = foreground, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
     }
 }
 

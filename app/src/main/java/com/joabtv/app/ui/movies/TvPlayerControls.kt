@@ -1,6 +1,8 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.movies
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -22,6 +24,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,6 +49,7 @@ internal fun TvPlayerControls(
     actions: List<PlayerChipItem>,
     focusedIndex: Int,
     onControlsHeight: (Dp) -> Unit = {},
+    timelineFocused: Boolean = false,
 ) {
     val density = LocalDensity.current
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
@@ -73,7 +77,7 @@ internal fun TvPlayerControls(
             if (info.isNotBlank()) Text(info, color = TextSecondary, fontSize = 1.05.rs,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth(.85f).padding(top = .75.r))
-            TvPlayerTimeline(position, duration, buffered, onSeekTo, Modifier.padding(top = 1.1.r))
+            TvPlayerTimeline(position, duration, buffered, onSeekTo, Modifier.padding(top = 1.1.r), timelineFocused)
             Row(Modifier.fillMaxWidth().padding(top = .55.r), verticalAlignment = Alignment.CenterVertically) {
                 val row = rememberLazyListState()
                 LaunchedEffect(focusedIndex, actions.size) {
@@ -110,12 +114,14 @@ private fun PlayerFormatBadge(text: String) {
 
 @Composable
 internal fun TvPlayerActionChip(action: PlayerChipItem, focused: Boolean) {
-    val filled = focused || action.main
-    val tint = if (filled) TextOnLight else if (action.active) Accent else Color.White
+    // Principal define tamanho, não seleção: Play/Pause só fica branco com foco.
+    val tint = if (focused) TextOnLight else if (action.active) Accent else Color.White
     Box(contentAlignment = Alignment.Center) {
         Row(Modifier.height(if (action.main) 4.5.r else 3.4.r)
             .then(if (action.main) Modifier.width(4.5.r) else Modifier.widthIn(min = 3.4.r))
-            .clip(RoundedCornerShape(50)).background(if (filled) Color.White else Color.Transparent)
+            .clip(RoundedCornerShape(50))
+            .background(if (focused) Color.White else if (action.main) Surface else Color.Transparent)
+            .then(if (action.main) Modifier.border(1.dp, if (focused) Color.White else Border, RoundedCornerShape(50)) else Modifier)
             .focusProperties { canFocus = false }.clickable(role = Role.Button, onClick = action.onRun)
             .padding(horizontal = if (action.main) 0.r else .9.r),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -131,18 +137,25 @@ internal fun TvPlayerActionChip(action: PlayerChipItem, focused: Boolean) {
 }
 
 @Composable
-private fun TvPlayerTimeline(position: Long, duration: Long, buffered: Long, onSeekTo: (Long) -> Unit, modifier: Modifier) {
+private fun TvPlayerTimeline(
+    position: Long, duration: Long, buffered: Long, onSeekTo: (Long) -> Unit,
+    modifier: Modifier, focused: Boolean,
+) {
     val frac = if (duration > 0) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
     val buffer = if (duration > 0) (buffered.toFloat() / duration).coerceIn(0f, 1f) else 0f
     var width by remember { mutableFloatStateOf(1f) }
+    // Cabe no mesmo espaço: foco dobra o marcador e engrossa a barra sem deslocar os controles.
+    val trackHeight = if (focused) .5.r else .32.r
+    val thumbSize = if (focused) 1.5.r else .75.r
+    val progressColor = if (focused) Color.White else TextSecondary.copy(alpha = .75f)
     Box(modifier.fillMaxWidth().height(1.8.r).onSizeChanged { width = it.width.toFloat().coerceAtLeast(1f) }
         .pointerInput(duration) { detectTapGestures { if (duration > 0) onSeekTo((duration * (it.x / width).coerceIn(0f, 1f)).toLong()) } },
         contentAlignment = Alignment.CenterStart) {
-        Box(Modifier.fillMaxWidth().height(.32.r).background(Color.White.copy(alpha = .24f), CircleShape))
-        Box(Modifier.fillMaxWidth(buffer).height(.32.r).background(Color.White.copy(alpha = .35f), CircleShape))
-        Box(Modifier.fillMaxWidth(frac).height(.32.r).background(Color.White, CircleShape))
+        Box(Modifier.fillMaxWidth().height(trackHeight).background(Color.White.copy(alpha = .24f), CircleShape))
+        Box(Modifier.fillMaxWidth(buffer).height(trackHeight).background(Color.White.copy(alpha = .35f), CircleShape))
+        Box(Modifier.fillMaxWidth(frac).height(trackHeight).background(progressColor, CircleShape))
         Box(Modifier.fillMaxWidth(frac), contentAlignment = Alignment.CenterEnd) {
-            Box(Modifier.requiredSize(.75.r).background(Color.White, CircleShape))
+            Box(Modifier.requiredSize(thumbSize).background(progressColor, CircleShape))
         }
     }
 }

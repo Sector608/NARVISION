@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.movies
 
 import android.graphics.Bitmap
@@ -88,6 +89,7 @@ internal fun CustomPlayerControls(
     isTv: Boolean = false,
     tvChips: List<PlayerChipItem> = emptyList(),
     tvChipIdx: Int = -1,
+    tvTimelineFocused: Boolean = false,
     resolution: String = "",
     formatTags: List<String> = emptyList(),
     playbackInfo: String = "",
@@ -99,7 +101,8 @@ internal fun CustomPlayerControls(
     episodeBusy: Boolean = false,
 ) {
     if (isTv) {
-        TvPlayerControls(title, subtitle, clock, resolution, formatTags, playbackInfo, position, duration, buffered, onSeekTo, tvChips, tvChipIdx, onControlsHeight)
+        TvPlayerControls(title, subtitle, clock, resolution, formatTags, playbackInfo, position, duration, buffered, onSeekTo, tvChips, tvChipIdx, onControlsHeight,
+            timelineFocused = tvTimelineFocused)
         return
     }
     TouchPlayerControls(title, subtitle, clock, resolution, formatTags, playbackInfo,
