@@ -411,6 +411,22 @@ fun SettingsScreen(
                 }
 
                 val autoSwitch by viewModel.autoSwitch.collectAsStateWithLifecycle()
+                val autoSkipIntro by viewModel.autoSkipIntro.collectAsStateWithLifecycle()
+                val autoSkipOutro by viewModel.autoSkipOutro.collectAsStateWithLifecycle()
+                com.joabtv.app.ui.common.SettingsRow(
+                    icon = Icons.Default.PlayCircle,
+                    title = "Pular abertura automaticamente",
+                    sub = "Pula aberturas identificadas ou marcadas neste perfil. Desligada por padrão.",
+                    trailing = { Switch(checked = autoSkipIntro, onCheckedChange = viewModel::setAutoSkipIntro, modifier = Modifier.focusProperties { canFocus = false }) },
+                    onClick = { viewModel.setAutoSkipIntro(!autoSkipIntro) },
+                )
+                com.joabtv.app.ui.common.SettingsRow(
+                    icon = Icons.Default.PlayCircle,
+                    title = "Pular encerramento automaticamente",
+                    sub = "Pula encerramentos identificados, preservando cenas pós-créditos conhecidas. Desligada por padrão.",
+                    trailing = { Switch(checked = autoSkipOutro, onCheckedChange = viewModel::setAutoSkipOutro, modifier = Modifier.focusProperties { canFocus = false }) },
+                    onClick = { viewModel.setAutoSkipOutro(!autoSkipOutro) },
+                )
                 val sourceTimeout by viewModel.sourceTimeout.collectAsStateWithLifecycle()
                 val autoUpgrade by viewModel.autoUpgrade.collectAsStateWithLifecycle()
                 val debridCachedOnly by viewModel.debridCachedOnly.collectAsStateWithLifecycle()

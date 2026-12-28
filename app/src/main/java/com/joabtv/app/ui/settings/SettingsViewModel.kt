@@ -194,6 +194,13 @@ class SettingsViewModel @Inject constructor(
     fun setSubBg(v: Boolean) { platformPrefs.subBg = v; _subBg.value = v }
 
     // Preferências avançadas de reprodução e troca de fontes
+    private val _autoSkipIntro = MutableStateFlow(platformPrefs.autoSkipIntro)
+    val autoSkipIntro: StateFlow<Boolean> = _autoSkipIntro.asStateFlow()
+    fun setAutoSkipIntro(v: Boolean) { platformPrefs.autoSkipIntro = v; _autoSkipIntro.value = v }
+    private val _autoSkipOutro = MutableStateFlow(platformPrefs.autoSkipOutro)
+    val autoSkipOutro: StateFlow<Boolean> = _autoSkipOutro.asStateFlow()
+    fun setAutoSkipOutro(v: Boolean) { platformPrefs.autoSkipOutro = v; _autoSkipOutro.value = v }
+
     private val _autoSwitch = MutableStateFlow(platformPrefs.autoSwitchSources)
     val autoSwitch: StateFlow<Boolean> = _autoSwitch.asStateFlow()
     fun setAutoSwitch(v: Boolean) { platformPrefs.autoSwitchSources = v; _autoSwitch.value = v }
@@ -402,6 +409,8 @@ class SettingsViewModel @Inject constructor(
         _subSize.value = platformPrefs.subSize
         _subBg.value = platformPrefs.subBg
         _autoSwitch.value = platformPrefs.autoSwitchSources
+        _autoSkipIntro.value = platformPrefs.autoSkipIntro
+        _autoSkipOutro.value = platformPrefs.autoSkipOutro
         _sourcesInPlayer.value = platformPrefs.sourcesInPlayer
         _sourceTimeout.value = platformPrefs.sourceTimeoutSec
         _autoUpgrade.value = platformPrefs.autoUpgradeQuality

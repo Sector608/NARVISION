@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.2.4
+
+- Opções por perfil para pular abertura e encerramento automaticamente, ambas desligadas por padrão, em Configurações → Reprodução.
+- Utiliza trechos identificados/marcados, preserva cenas pós-créditos conhecidas e evita repetir o pulo após retroceder durante a sessão.
+- Pulo manual e seus controles permanecem disponíveis.
+
 ## 0.2.3
 
 - Na TV, Play/Pause tem fundo escuro sem seleção e destaque branco somente quando selecionado.

@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.movies
 
 import androidx.lifecycle.ViewModel
@@ -67,6 +68,8 @@ class PlayerProgressViewModel @Inject constructor(
     var sourceTimeoutSec: Int
         get() = prefs.sourceTimeoutSec
         set(v) { prefs.sourceTimeoutSec = v }
+    val autoSkipIntro: Boolean get() = prefs.autoSkipIntro
+    val autoSkipOutro: Boolean get() = prefs.autoSkipOutro
     val autoUpgradeQuality: Boolean get() = prefs.autoUpgradeQuality
     val maxQuality: Int get() = prefs.maxQuality
     val audioPref: String get() = prefs.audioPref

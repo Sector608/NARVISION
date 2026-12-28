@@ -670,6 +670,19 @@ private fun PlayerPlaybackEffects(s: PlayerSession) = with(s) {
             position = if (p.playbackState == Player.STATE_ENDED) maxOf(p.currentPosition, duration, 1L) else p.currentPosition.coerceAtLeast(0L)
             duration = p.duration.coerceAtLeast(0L).let { if (it > 0) it else duration }
             isPlaying = p.isPlaying
+            val autoAction = autoSkipTracker.next(
+                "$type:$tmdbId:$curSeason:$curEpisode", skipSegs,
+                introMark.takeIf { type == "SERIES" && introSkippedEp != curEpisode }, position, duration,
+                eligible = movieStarted && isPlaying && !switching && !buffering && !locked && !casting && !inPip && !sourceFailed,
+                skipIntro = progressVm.autoSkipIntro && introSkippedEp != curEpisode,
+                skipOutro = progressVm.autoSkipOutro,
+            )
+            if (autoAction != null) {
+                p.seekTo(autoAction.targetMs)
+                position = autoAction.targetMs
+                if (autoAction.intro) introSkippedEp = curEpisode
+                toastMsg = if (autoAction.intro) "Abertura pulada" else "Encerramento pulado"
+            }
             sinceSave += 500
             if (sinceSave >= 10_000 && position > 0) {
                 val curEp = if (type == "SERIES" && curEpisode > 0) "T$curSeason:E$curEpisode" else lastEpisode
@@ -1533,6 +1546,7 @@ internal class PlayerSession(
     var introMark by run {
         mutableStateOf(if (type == "SERIES") progressVm.introMarker(tmdbId) else null)
     }
+    val autoSkipTracker = AutoSkipTracker()
     var introSkippedEp by run { mutableIntStateOf(-1) } // já pulou nesse episódio
     var toastMsg by run { mutableStateOf("") }          // aviso curto (ex "Abertura marcada")
     // Trocando de episódio/temporada: mostra o loading NA HORA, sem ficar preso na cena anterior.
