@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.settings
 
 import androidx.compose.foundation.background
@@ -310,7 +311,7 @@ internal fun LiveItem(
             .heightIn(min = 56.dp)
             .clip(shape)
             .background(if (focused) AccentSoft else BackgroundCard2)
-            .then(if (focused) Modifier.border(2.dp, Color.White, shape) else Modifier)
+            .then(if (focused) Modifier.themeFocusBorder(2.dp, shape) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .pressScale(src, 0.98f)
             // Ocupado segue focável (na TV o foco não pode pular), só não dispara de novo.
@@ -388,12 +389,12 @@ internal fun LiveLine(
         LiveMark.BAD -> Gold
         LiveMark.NONE, LiveMark.OFF, LiveMark.NOW -> TextTertiary
     }
-    val fgMark = if (focused) TextOnLight else tint
+    val fgMark = if (focused) FocusText else tint
     Row(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .then(if (onClick != null) Modifier.background(if (focused) Color.White else Color.Transparent).onFocusChanged { focused = it.isFocused } else Modifier)
+            .then(if (onClick != null) Modifier.background(if (focused) FocusSurface else Color.Transparent).onFocusChanged { focused = it.isFocused } else Modifier)
             .then(if (onClick != null) Modifier.clickable(role = Role.Checkbox, onClick = onClick) else Modifier)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.Top,
@@ -409,7 +410,7 @@ internal fun LiveLine(
         }
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
             Text(
-                label, color = if (focused) TextOnLight else if (mark == LiveMark.OFF) TextTertiary else TextPrimary,
+                label, color = if (focused) FocusText else if (mark == LiveMark.OFF) TextTertiary else TextPrimary,
                 fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = Inter, lineHeight = 22.sp,
             )
             if (!sub.isNullOrBlank()) Text(sub, color = if (focused) TextOnLight.copy(alpha = .72f) else TextTertiary, fontSize = 13.sp, lineHeight = 18.sp, fontFamily = Inter)

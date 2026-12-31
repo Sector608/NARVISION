@@ -89,7 +89,7 @@ fun TvSideMenu(
     val entries = main + bottom
     val active = entries.firstOrNull { it.route == currentRoute } ?: main.first()
     var focusedRoute by remember { mutableStateOf<String?>(null) }
-    val pillRoute = if (open) focusedRoute ?: active.route else active.route
+    val pillRoute = if (IsCyberpunk) active.route else if (open) focusedRoute ?: active.route else active.route
     val index = entries.indexOfFirst { it.route == pillRoute }.coerceAtLeast(0)
     val sectionGap = if (bottom.isEmpty()) 0f else 1.26f
     val dockHeight = (1.4f + entries.size * 4.4f + sectionGap).r
@@ -109,10 +109,10 @@ fun TvSideMenu(
                 })
         }
         Box(Modifier.align(Alignment.CenterStart).padding(start = .875.r).width(dockWidth).height(dockHeight)
-            .clip(RoundedCornerShape(2.6.r)).background(Color(0xF7191919))
+            .clip(RoundedCornerShape(2.6.r)).background(if (IsCyberpunk) BackgroundCard else Color(0xF7191919))
             .then(Modifier.border(.06.r, Color.White.copy(alpha = .09f), RoundedCornerShape(2.6.r)))) {
             Box(Modifier.offset(x = .4.r, y = pillY).width(dockWidth - .8.r).height(3.9.r)
-                .background(Color(0xFFF5F5F5), RoundedCornerShape(2.r)))
+                .background(if (IsCyberpunk) AccentFill else Color(0xFFF5F5F5), RoundedCornerShape(2.r)))
             Column(Modifier.width(dockWidth).padding(vertical = .7.r)
                 .onFocusChanged { onOpenChange(it.hasFocus) }
                 .focusProperties { enter = { requesters[active.route] ?: FocusRequester.Default } }.focusGroup()) {
@@ -141,11 +141,13 @@ private fun TvMenuRow(
     onFocused: () -> Unit,
 ) {
     val labelSlide = .6.r
-    val fg = if (selectedPill) TextOnLight else if (active) TextSecondary else TextTertiary
+    var rowFocused by remember { mutableStateOf(false) }
+    val fg = if (IsCyberpunk) { if (active || rowFocused) TextPrimary else NeonSecondary } else if (selectedPill) TextOnLight else if (active) TextSecondary else TextTertiary
     Box(Modifier.padding(horizontal = .4.r, vertical = .25.r).fillMaxWidth().height(3.9.r)
         .clip(RoundedCornerShape(2.r))
         .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
-        .onFocusChanged { if (it.isFocused) onFocused() }
+        .onFocusChanged { rowFocused = it.isFocused; if (it.isFocused) onFocused() }
+        .then(if (rowFocused && IsCyberpunk) Modifier.border(3.dp, FocusRing, RoundedCornerShape(2.r)) else Modifier)
         .semantics { contentDescription = item.label; selected = active }
         .clickable(remember { MutableInteractionSource() }, null, role = Role.Tab, onClick = item.onClick),
         contentAlignment = Alignment.CenterStart) {

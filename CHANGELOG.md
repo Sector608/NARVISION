@@ -1,5 +1,15 @@
 # Histórico de alterações
 
+## 0.2.6
+
+- Corrige sobreposição do contorno de foco ciano no Cyberpunk Neon.
+- Cantos recortados em cartões, brilho estático discreto no foco e detalhes de painel.
+
+## 0.2.5
+
+- Tema opcional Cyberpunk Neon para celular e TV, preservando os temas anteriores.
+- Paleta azul-escura, seleção magenta e foco ciano, sem alterar navegação ou reprodução.
+
 ## 0.2.4
 
 - Opções por perfil para pular abertura e encerramento automaticamente, ambas desligadas por padrão, em Configurações → Reprodução.

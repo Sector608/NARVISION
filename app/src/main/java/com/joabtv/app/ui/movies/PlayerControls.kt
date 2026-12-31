@@ -241,11 +241,11 @@ internal fun CtlButton(icon: ImageVector, desc: String, size: Dp, big: Boolean =
             .size(size.coerceAtLeast(48.dp))
             .onFocusChanged { focused = it.isFocused }
             .clip(CircleShape)
-            .background(if (focused) Color.White else Color.Black.copy(alpha = if (big) 0.5f else 0.42f))
+            .background(if (focused) FocusSurface else Color.Black.copy(alpha = if (big) 0.5f else 0.42f))
             .clickable(role = Role.Button) { onClick() },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, desc, tint = if (focused) TextOnLight else Color.White, modifier = Modifier.size(if (big) 44.dp else if (size >= 56.dp) 30.dp else 24.dp))
+        Icon(icon, desc, tint = if (focused) FocusText else Color.White, modifier = Modifier.size(if (big) 44.dp else if (size >= 56.dp) 30.dp else 24.dp))
     }
 }
 

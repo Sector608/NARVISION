@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.common
 
 import androidx.compose.animation.core.Animatable
@@ -181,8 +182,8 @@ fun TvKeyboard(
 @Composable
 private fun TvKey(modifier: Modifier, label: String, icon: ImageVector? = null, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val bg = if (focused) Color.White else Surface2
-    val fg = if (focused) TextOnLight else TextPrimary
+    val bg = if (focused) FocusSurface else Surface2
+    val fg = if (focused) FocusText else TextPrimary
     Row(
         modifier
             .height(44.dp)

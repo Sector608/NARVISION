@@ -1262,7 +1262,7 @@ private fun SourceRow(
     val pressed by src.collectIsPressedAsState()
     var focused by remember { mutableStateOf(false) }
     // Foco D-pad (TV): borda branca + fundo Accent + elevação para mostrar a fonte selecionada.
-    val borderColor = if (focused) Color.White else if (pressed) Accent else Border
+    val borderColor = if (focused) FocusSurface else if (pressed) Accent else Border
 
     Row(
         Modifier
@@ -1636,7 +1636,7 @@ private fun SmallPlayBtn(label: String, accentColor: Color, onClick: () -> Unit,
             .pressScale(src)
             .clip(RoundedCornerShape(7.dp))
             .background(if (focused) accentColor else accentColor.copy(alpha = 0.16f))
-            .border(if (focused) 2.dp else 1.dp, if (focused) Color.White else accentColor.copy(alpha = 0.40f), RoundedCornerShape(7.dp))
+            .border(if (focused) 2.dp else 1.dp, if (focused) FocusRing else accentColor.copy(alpha = 0.40f), RoundedCornerShape(7.dp))
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = src, indication = null, onClick = onClick)
             .padding(horizontal = 9.dp, vertical = 5.dp),

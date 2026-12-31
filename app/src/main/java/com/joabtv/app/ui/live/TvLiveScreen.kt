@@ -1,5 +1,7 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.live
 
+import com.joabtv.app.ui.theme.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -197,7 +199,7 @@ private fun TvChannelCard(row: LiveRow, now: Long, onClick: () -> Unit, onLongCl
         Box(
             Modifier.fillMaxWidth().aspectRatio(16f / 9f).tvFocusLayer(scale, cached = true)
                 .shadow(if (focused) 1.2.r else 0.dp, shape).clip(shape).background(BackgroundCard2)
-                .then(if (focused) Modifier.border(.22.r, Color.White, shape) else Modifier)
+                .then(if (focused) Modifier.themeFocusBorder(.22.r, shape) else Modifier)
                 .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
                 .onFocusChanged { focused = it.isFocused }
                 .tvClick(onClick, onLongClick),

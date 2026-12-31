@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.tv
 
 import androidx.compose.foundation.background
@@ -47,7 +48,7 @@ fun TvContinueCard(
             .shadow(if (focused) 1.2.r else 0.r, shape).clip(shape).background(BackgroundCard)
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
             .tvClick(onClick, onLongClick)
-            .then(if (focused) Modifier.border(0.22.r, Color.White, shape) else Modifier),
+            .then(if (focused) Modifier.themeFocusBorder(0.22.r, shape) else Modifier),
     ) {
         AsyncImage(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { failed = true })
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(

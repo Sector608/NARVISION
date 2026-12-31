@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.live
 
 import androidx.annotation.OptIn
@@ -618,7 +619,7 @@ private fun LivePlayerChannelPanel(
                         val next = programs.firstOrNull { it.start > (current?.start ?: now) && !it.isNow(now) }
                         Row(Modifier.fillMaxWidth().heightIn(min = 88.dp).clip(RoundedCornerShape(12.dp))
                             .background(if (active) AccentSoft else Surface2)
-                            .border(if (focusedRow) 2.dp else 0.dp, if (focusedRow) Color.White else Color.Transparent, RoundedCornerShape(12.dp))
+                            .border(if (focusedRow) 2.dp else 0.dp, if (focusedRow) FocusRing else Color.Transparent, RoundedCornerShape(12.dp))
                             .then(if (c.id == initialId) Modifier.focusRequester(selectedFocus) else Modifier)
                             .onFocusChanged { focusedRow = it.isFocused; if (it.isFocused) focusedId = c.id }
                             .clickable { onPlay(c.id) }.padding(12.dp),

@@ -1,6 +1,7 @@
 // NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.tv
 
+import androidx.compose.ui.composed
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateDpAsState
@@ -527,14 +528,19 @@ private fun TvHeroBanner(
  * que antes eram duas camadas do tamanho da tela por cima da arte. Aqui viram uma imagem de 128 por 72 com a soma dos
  * dois, desenhada de uma vez, e a placa de vídeo pinta uma camada a menos por quadro.
  */
-private fun Modifier.heroScrim(): Modifier = drawBehind {
+private fun Modifier.heroScrim(): Modifier = composed {
+    val scrim = if (IsCyberpunk) NeonHeroScrim else HeroScrim
+    this.drawBehind {
     drawImage(
-        HeroScrim, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
+        scrim, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
         filterQuality = androidx.compose.ui.graphics.FilterQuality.Low,
     )
+    }
 }
 
-private val HeroScrim: ImageBitmap by lazy {
+private val HeroScrim: ImageBitmap by lazy { makeHeroScrim(Color(0xFF0D0D0D)) }
+private val NeonHeroScrim: ImageBitmap by lazy { makeHeroScrim(Color(0xFF050A12)) }
+private fun makeHeroScrim(background: Color): ImageBitmap {
     val w = 128
     val h = 72
     val px = IntArray(w * h)
@@ -543,10 +549,10 @@ private val HeroScrim: ImageBitmap by lazy {
         for (x in 0 until w) {
             val ah = scrimAlpha((x + 0.5f) / w, 0f, floatArrayOf(0f, .28f, .6f, .82f), floatArrayOf(.93f, .75f, .2f, 0f))
             val a = 1f - (1f - ah) * (1f - av)
-            px[y * w + x] = Color(Background.red, Background.green, Background.blue, a).toArgb()
+            px[y * w + x] = Color(background.red, background.green, background.blue, a).toArgb()
         }
     }
-    android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+    return android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
 }
 
 /** O degradê vertical cobre os 30% de baixo para cima, a parte de cima da tela fica sem ele. */
@@ -581,7 +587,7 @@ private fun HeroAction(
     Row(
         modifier.padding(0.2.r).tvFocusLayer(scale)
             .height(3.5.r)
-            .then(if (focused) Modifier.border(0.18.r, Color.White, shape) else Modifier)
+            .then(if (focused) Modifier.themeFocusBorder(0.18.r, shape) else Modifier)
             .clip(shape).then(if (primary) Modifier.background(PrimaryActionBrush) else Modifier.background(Color.White.copy(alpha = .14f)))
             .onFocusChanged { focused = it.isFocused }
             .tvClick({ if (!busy) onClick() })
@@ -754,7 +760,7 @@ private fun SeeAllCard(onClick: () -> Unit) {
     val shape = RoundedCornerShape(0.9.r)
     Column(
         Modifier.width(tvPosterWidth).aspectRatio(2f / 3f).tvFocusLayer(s).clip(shape).background(BackgroundCard)
-            .border(if (focused) 0.22.r else 0.1.r, if (focused) Color.White else Border, shape)
+            .border(if (focused) 0.22.r else 0.1.r, if (focused) FocusRing else Border, shape)
             .onFocusChanged { focused = it.isFocused }.tvClick(onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

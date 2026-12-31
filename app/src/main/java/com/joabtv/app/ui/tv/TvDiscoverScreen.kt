@@ -291,7 +291,7 @@ private fun FilterSelector(
     Row(
         modifier.graphicsLayer { scaleX = scale; scaleY = scale }.height(4.7.r)
             .clip(shape).background(if (selected) AccentSoft else BackgroundCard)
-            .border(if (focused) 0.18.r else 0.06.r, if (focused) Color.White else if (selected) Accent.copy(alpha = .55f) else Border, shape)
+            .border(if (focused) 0.18.r else 0.06.r, if (focused) FocusRing else if (selected) Accent.copy(alpha = .55f) else Border, shape)
             .focusProperties { canFocus = enabled }.onFocusChanged { focused = it.isFocused }
             .tvClick({ if (!busy) onClick() }, enabled = enabled).padding(horizontal = 1.r),
         verticalAlignment = Alignment.CenterVertically,
@@ -339,7 +339,7 @@ private fun FilterPicker(
                         val shape = RoundedCornerShape(0.55.r)
                         Row(
                             Modifier.height(if (option.sub != null) 4.6.r else 4.r).clip(shape).background(if (on) AccentSoft else Surface2)
-                                .border(if (focused) 0.16.r else 0.06.r, if (focused) Color.White else if (on) Accent else Color.Transparent, shape)
+                                .border(if (focused) 0.16.r else 0.06.r, if (focused) FocusRing else if (on) Accent else Color.Transparent, shape)
                                 .then(if (options.indexOf(option) == firstIndex) Modifier.focusRequester(first) else Modifier)
                                 .onFocusChanged { focused = it.isFocused }
                                 .tvClick({

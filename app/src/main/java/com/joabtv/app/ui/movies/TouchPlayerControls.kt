@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.movies
 
 import androidx.compose.foundation.background
@@ -221,12 +222,12 @@ private fun TouchCenterControls(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TouchPlayerActionIcon(action: PlayerChipItem, focused: Boolean) {
-    val foreground = if (focused) TextOnLight else if (action.active) Accent else Color.White
+    val foreground = if (focused) FocusText else if (action.active) Accent else Color.White
     TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
         tooltip = { PlainTooltip { Text(action.label) } }, state = rememberTooltipState()) {
         Box(contentAlignment = Alignment.Center) {
             Row(Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).clip(CircleShape)
-                .background(if (focused) Color.White else Color.Transparent)
+                .background(if (focused) FocusSurface else Color.Transparent)
                 .clickable(role = Role.Button, onClick = action.onRun).padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)) {
                 Icon(action.icon, action.label, tint = foreground, modifier = Modifier.size(24.dp))
@@ -241,9 +242,9 @@ private fun TouchPlayerActionIcon(action: PlayerChipItem, focused: Boolean) {
 
 @Composable
 private fun TouchPlayerAction(action: PlayerChipItem, focused: Boolean, modifier: Modifier = Modifier) {
-    val foreground = if (focused) TextOnLight else if (action.active) Accent else Color.White
+    val foreground = if (focused) FocusText else if (action.active) Accent else Color.White
     Row(modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
-        .background(if (focused) Color.White else Color.White.copy(alpha = .09f))
+        .background(if (focused) FocusSurface else Color.White.copy(alpha = .09f))
         .clickable(role = Role.Button, onClick = action.onRun).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(action.icon, null, tint = foreground, modifier = Modifier.size(22.dp))

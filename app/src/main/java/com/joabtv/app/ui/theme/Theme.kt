@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,14 +40,15 @@ val SoraFontFamily    = Inter
 val ManropeFontFamily = Inter
 val InterFontFamily   = Inter
 
+@Composable
 private fun joabColorScheme(palette: AppPalette) = darkColorScheme(
     // Os componentes do Material herdam primary como cor de texto e de Switch ligado, então ele
     // fica no tom claro (legível sobre o fundo escuro). A cor cheia do tema vai por PrimaryActionBrush.
-    primary            = palette.accent,
+    primary            = if (palette.neon) NeonSecondary else palette.accent,
     onPrimary          = Color.White,
-    primaryContainer   = palette.soft,
+    primaryContainer   = if (palette.neon) palette.fill else palette.soft,
     onPrimaryContainer = TextPrimary,
-    secondary          = palette.dark,
+    secondary          = if (palette.neon) NeonSecondary else palette.dark,
     onSecondary        = Color.White,
     background         = Background,
     onBackground       = TextPrimary,
@@ -98,11 +100,18 @@ val LocalMenuStyle = androidx.compose.runtime.staticCompositionLocalOf { com.joa
 val LocalUiScale = androidx.compose.runtime.staticCompositionLocalOf { 1f }
 
 @Composable
+fun themeSwitchColors(): androidx.compose.material3.SwitchColors =
+    if (IsCyberpunk) androidx.compose.material3.SwitchDefaults.colors(
+        checkedThumbColor = Color.White, checkedTrackColor = AccentFill, checkedBorderColor = Accent,
+        uncheckedThumbColor = TextSecondary, uncheckedTrackColor = Surface2, uncheckedBorderColor = Border,
+    ) else androidx.compose.material3.SwitchDefaults.colors()
+
+@Composable
 fun JoabTvTheme(appearance: AppearancePreferences = AppearancePreferences(), content: @Composable () -> Unit) {
     val palette = remember(appearance.theme) { paletteFor(appearance.theme) }
-    val colors = remember(palette) { joabColorScheme(palette) }
     val reduced = systemReducedMotion() || appearance.motion == InterfaceMotion.REDUCED
     CompositionLocalProvider(LocalAppPalette provides palette, LocalReducedMotion provides reduced, LocalMenuStyle provides appearance.menu, LocalUiScale provides appearance.uiSize.scale) {
+        val colors = joabColorScheme(palette)
         MaterialTheme(colorScheme = colors, typography = JoabTypography, shapes = JoabShapes, content = content)
     }
 }

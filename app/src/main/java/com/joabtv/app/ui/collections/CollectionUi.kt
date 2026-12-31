@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.collections
 
 import androidx.compose.foundation.background
@@ -71,7 +72,7 @@ fun FolderTile(folder: CollectionFolder, onClick: () -> Unit, modifier: Modifier
             Box(
                 Modifier.fillMaxWidth().aspectRatio(ratio).clip(shape)
                     .background(if (focused) AccentSoft else Surface2)
-                    .then(if (focused) Modifier.border(2.dp, Color.White, shape) else Modifier)
+                    .then(if (focused) Modifier.themeFocusBorder(2.dp, shape) else Modifier)
                     .onFocusChanged { focused = it.isFocused }
                     .clickable(onClick = onClick),
                 contentAlignment = Alignment.Center,

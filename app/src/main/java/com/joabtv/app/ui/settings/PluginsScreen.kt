@@ -282,7 +282,7 @@ private fun PluginSettingsDialog(editor: PluginsViewModel.Editor, error: String?
                     val value = values.opt(field.key)?.takeUnless { it == JSONObject.NULL } ?: field.defaultValue
                     when (field.type) {
                         "header" -> Text(field.label, color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp))
-                        "toggle" -> SettingsRow(icon = Icons.Default.Tune, title = field.label, sub = field.description, trailing = { Switch(value == true || value == "true", { set(field.key, it) }, modifier = Modifier.focusProperties { canFocus = false }) }, onClick = { set(field.key, value != true && value != "true") })
+                        "toggle" -> SettingsRow(icon = Icons.Default.Tune, title = field.label, sub = field.description, trailing = { Switch(value == true || value == "true", { set(field.key, it) }, colors = themeSwitchColors(), modifier = Modifier.focusProperties { canFocus = false }) }, onClick = { set(field.key, value != true && value != "true") })
                         "select", "multiselect" -> SettingsRow(icon = Icons.Default.List, title = field.label, sub = if (field.type == "multiselect") "${(value as? JSONArray)?.length() ?: 0} opções" else field.options.firstOrNull { it.second.toString() == value?.toString() }?.first ?: "Escolher", onClick = { select = field })
                         else -> Column {
                             OutlinedTextField(value?.toString().orEmpty(), { set(field.key, it.take(16384)) }, label = { Text(field.label) }, singleLine = field.type == "number" || field.type == "slider", maxLines = 4,

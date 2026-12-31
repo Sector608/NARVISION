@@ -115,13 +115,14 @@ private fun PlayerFormatBadge(text: String) {
 @Composable
 internal fun TvPlayerActionChip(action: PlayerChipItem, focused: Boolean) {
     // Principal define tamanho, não seleção: Play/Pause só fica branco com foco.
-    val tint = if (focused) TextOnLight else if (action.active) Accent else Color.White
+    val tint = if (focused) FocusText else if (action.active) Accent else Color.White
     Box(contentAlignment = Alignment.Center) {
         Row(Modifier.height(if (action.main) 4.5.r else 3.4.r)
             .then(if (action.main) Modifier.width(4.5.r) else Modifier.widthIn(min = 3.4.r))
             .clip(RoundedCornerShape(50))
-            .background(if (focused) Color.White else if (action.main) Surface else Color.Transparent)
-            .then(if (action.main) Modifier.border(1.dp, if (focused) Color.White else Border, RoundedCornerShape(50)) else Modifier)
+            .background(if (focused) FocusSurface else if (action.main) Surface else Color.Transparent)
+            .then(if (IsCyberpunk && focused) Modifier.border(3.dp, FocusRing, RoundedCornerShape(50)) else Modifier)
+            .then(if (action.main) Modifier.border(1.dp, if (focused) FocusRing else Border, RoundedCornerShape(50)) else Modifier)
             .focusProperties { canFocus = false }.clickable(role = Role.Button, onClick = action.onRun)
             .padding(horizontal = if (action.main) 0.r else .9.r),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -147,15 +148,15 @@ private fun TvPlayerTimeline(
     // Cabe no mesmo espaço: foco dobra o marcador e engrossa a barra sem deslocar os controles.
     val trackHeight = if (focused) .5.r else .32.r
     val thumbSize = if (focused) 1.5.r else .75.r
-    val progressColor = if (focused) Color.White else TextSecondary.copy(alpha = .75f)
+    val progressColor = if (IsCyberpunk) Accent else if (focused) Color.White else TextSecondary.copy(alpha = .75f)
     Box(modifier.fillMaxWidth().height(1.8.r).onSizeChanged { width = it.width.toFloat().coerceAtLeast(1f) }
         .pointerInput(duration) { detectTapGestures { if (duration > 0) onSeekTo((duration * (it.x / width).coerceIn(0f, 1f)).toLong()) } },
         contentAlignment = Alignment.CenterStart) {
-        Box(Modifier.fillMaxWidth().height(trackHeight).background(Color.White.copy(alpha = .24f), CircleShape))
-        Box(Modifier.fillMaxWidth(buffer).height(trackHeight).background(Color.White.copy(alpha = .35f), CircleShape))
+        Box(Modifier.fillMaxWidth().height(trackHeight).background(if (IsCyberpunk) Border else Color.White.copy(alpha = .24f), CircleShape))
+        Box(Modifier.fillMaxWidth(buffer).height(trackHeight).background(if (IsCyberpunk) TextSecondary else Color.White.copy(alpha = .35f), CircleShape))
         Box(Modifier.fillMaxWidth(frac).height(trackHeight).background(progressColor, CircleShape))
         Box(Modifier.fillMaxWidth(frac), contentAlignment = Alignment.CenterEnd) {
-            Box(Modifier.requiredSize(thumbSize).background(progressColor, CircleShape))
+            Box(Modifier.requiredSize(thumbSize).background(progressColor, CircleShape).then(if (IsCyberpunk && focused) Modifier.themeFocusBorder(2.dp, CircleShape) else Modifier))
         }
     }
 }

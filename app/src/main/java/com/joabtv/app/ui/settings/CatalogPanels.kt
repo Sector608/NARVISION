@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.settings
 
 import androidx.compose.foundation.background
@@ -318,7 +319,7 @@ fun PanelItem(
         modifier
             .fillMaxWidth().heightIn(min = 56.dp).clip(shape)
             .background(if (focused) AccentSoft else BackgroundCard2)
-            .then(if (focused) Modifier.border(2.dp, Color.White, shape) else Modifier)
+            .then(if (focused) Modifier.themeFocusBorder(2.dp, shape) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .catRowClick(Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -551,7 +552,7 @@ private fun RowSwitch(item: AddonRowsViewModel.Item, modifier: Modifier, onToggl
         modifier
             .fillMaxWidth().heightIn(min = 64.dp).clip(shape)
             .background(if (focused) AccentSoft else BackgroundCard2)
-            .then(if (focused) Modifier.border(2.dp, Color.White, shape) else Modifier)
+            .then(if (focused) Modifier.themeFocusBorder(2.dp, shape) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .semantics(mergeDescendants = true) { contentDescription = "${item.name}, ${rowTypeLabel(item.type)}, $state" }
             .catRowToggle(item.on, onToggle)

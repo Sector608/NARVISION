@@ -979,7 +979,7 @@ private fun TrailerCardView(card: MoviesHomeViewModel.TrailerCard, onClick: () -
                 .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(14.dp))
                 .background(BackgroundCard2)
-                .then(if (focused) Modifier.border(3.dp, Color.White, RoundedCornerShape(14.dp)) else Modifier),
+                .then(if (focused) Modifier.border(3.dp, FocusRing, RoundedCornerShape(14.dp)) else Modifier),
         ) {
             coil.compose.AsyncImage(
                 model = card.backdropUrl,

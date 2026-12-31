@@ -1,7 +1,8 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.data.local
 
 enum class AppTheme(val key: String, val label: String) {
-    GRAPHITE("graphite", "Grafite"), OCEAN("ocean", "Azul"), JADE("jade", "Verde");
+    GRAPHITE("graphite", "Grafite"), OCEAN("ocean", "Azul"), JADE("jade", "Verde"), CYBERPUNK_NEON("cyberpunk_neon", "Cyberpunk Neon");
 
     companion object {
         fun fromKey(key: String?): AppTheme = entries.firstOrNull { it.key == key } ?: GRAPHITE

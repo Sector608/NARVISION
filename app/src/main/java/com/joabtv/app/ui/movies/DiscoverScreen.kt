@@ -419,7 +419,7 @@ private fun CatalogSelector(label: String, sub: String, active: Boolean, onClick
             .fillMaxWidth()
             .heightIn(min = 52.dp)
             .clip(shape)
-            .background(if (focused) Color.White else if (active) AccentSoft else Surface2)
+            .background(if (focused) FocusSurface else if (active) AccentSoft else Surface2)
             .border(1.dp, if (active && !focused) Accent else Color.Transparent, shape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(role = Role.Button, onClick = onClick)
@@ -429,15 +429,15 @@ private fun CatalogSelector(label: String, sub: String, active: Boolean, onClick
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                label, color = if (focused) TextOnLight else TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                label, color = if (focused) FocusText else TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                 fontFamily = ManropeFontFamily, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Text(
-                sub, color = if (focused) TextOnLight else TextTertiary, fontSize = 12.sp,
+                sub, color = if (focused) FocusText else TextTertiary, fontSize = 12.sp,
                 fontFamily = ManropeFontFamily, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
-        Icon(Icons.Default.ExpandMore, contentDescription = null, tint = if (focused) TextOnLight else TextSecondary, modifier = Modifier.size(20.dp))
+        Icon(Icons.Default.ExpandMore, contentDescription = null, tint = if (focused) FocusText else TextSecondary, modifier = Modifier.size(20.dp))
     }
 }
 

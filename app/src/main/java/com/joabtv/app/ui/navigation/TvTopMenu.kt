@@ -103,7 +103,7 @@ fun TvTopMenu(
 /** Anel branco afastado do item, igual ao foco dos botões do destaque. */
 @Composable
 private fun Modifier.topFocus(focused: Boolean, shape: Shape, gap: Dp = .2.r): Modifier =
-    border(.18.r, if (focused) Color.White else Color.Transparent, shape).padding(gap)
+    then(if (focused) Modifier.themeFocusBorder(.18.r, shape) else Modifier.border(.18.r, Color.Transparent, shape)).padding(gap)
 
 @Composable
 private fun Modifier.topItem(item: TvMenuItem, active: Boolean, requester: FocusRequester?, canFocus: Boolean, onFocused: (Boolean) -> Unit): Modifier =
@@ -118,13 +118,13 @@ private fun TopTab(item: TvMenuItem, active: Boolean, requester: FocusRequester?
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(50)
     val fg = when {
-        active -> TextOnLight
+        active -> SelectionText
         focused -> TextPrimary
         else -> TextSecondary
     }
     Row(
         Modifier.topFocus(focused, shape, gap = .14.r).height(3.3.r).clip(shape)
-            .background(if (active) Color(0xFFF5F5F5) else if (focused) Color.White.copy(alpha = .12f) else Color.Transparent)
+            .background(if (active && IsCyberpunk) AccentFill else if (active) Color(0xFFF5F5F5) else if (focused) Color.White.copy(alpha = .12f) else Color.Transparent)
             .topItem(item, active, requester, canFocus) { focused = it }
             .padding(horizontal = 1.25.r),
         verticalAlignment = Alignment.CenterVertically,
@@ -142,7 +142,7 @@ private fun TopRound(item: TvMenuItem, active: Boolean, requester: FocusRequeste
     var focused by remember { mutableStateOf(false) }
     Box(
         Modifier.topFocus(focused, CircleShape).size(4.r).clip(CircleShape)
-            .background(if (active) Color(0xFFF5F5F5) else Color(0xF7191919))
+            .background(if (active && IsCyberpunk) AccentFill else if (active) Color(0xFFF5F5F5) else Color(0xF7191919))
             .border(.06.r, Color.White.copy(alpha = .09f), CircleShape)
             .topItem(item, active, requester, canFocus) { focused = it },
         contentAlignment = Alignment.Center,

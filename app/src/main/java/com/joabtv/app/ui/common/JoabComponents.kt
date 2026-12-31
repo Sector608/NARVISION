@@ -250,7 +250,8 @@ fun ProgressBar(progress: Float, modifier: Modifier = Modifier, height: Dp = 4.d
 
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, radius: Dp = 16.dp, content: @Composable BoxScope.() -> Unit) {
-    Box(modifier.clip(RoundedCornerShape(radius)).background(GlassBg).border(1.dp, BorderSubtle, RoundedCornerShape(radius)), content = content)
+    val shape = cyberShape(RoundedCornerShape(radius))
+    Box(modifier.clip(shape).background(GlassBg).cyberPanel().border(1.dp, BorderSubtle, shape), content = content)
 }
 
 /** Botão redondo só de ícone. Alvo mínimo de 48dp, [contentDescription] obrigatório na prática. */
@@ -260,7 +261,7 @@ fun GlassCircleButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 48.dp,
-    iconTint: Color = TextPrimary,
+    iconTint: Color = if (IsCyberpunk) NeonSecondary else TextPrimary,
     contentDescription: String? = null,
     busy: Boolean = false,
 ) {
@@ -274,14 +275,14 @@ fun GlassCircleButton(
             .onFocusChanged { focused = it.isFocused }
             .size(size.coerceAtLeast(48.dp))
             .clip(CircleShape)
-            .background(if (focused) Color.White else Color.Black.copy(alpha = .45f))
-            .border(1.dp, if (focused) Color.White else Color.White.copy(alpha = .14f), CircleShape)
+            .background(if (focused) FocusSurface else Color.Black.copy(alpha = .45f))
+            .border(1.dp, if (focused) FocusRing else FocusRing.copy(alpha = .14f), CircleShape)
             .clickable(interactionSource = src, indication = null, enabled = !busy, role = Role.Button, onClick = onClick)
             .semantics { if (contentDescription != null) this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        if (busy) SpinningIcon(tint = if (focused) TextOnLight else iconTint, size = 22.dp)
-        else Icon(icon, contentDescription = null, tint = if (focused) TextOnLight else iconTint, modifier = Modifier.size(22.dp))
+        if (busy) SpinningIcon(tint = if (focused) FocusText else iconTint, size = 22.dp)
+        else Icon(icon, contentDescription = null, tint = if (focused) FocusText else iconTint, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -391,11 +392,12 @@ fun FilterChipPill(
     val pressed by src.collectIsPressedAsState()
     var focused by remember { mutableStateOf(false) }
     val s = pressFocusScale(pressed, focused)
-    val bg = if (focused) Color.White else if (selected && tonal) AccentSoft else if (selected) AccentFill else Surface2
-    val fg = if (focused) TextOnLight else if (selected && tonal) Accent else if (selected) Color.White else TextSecondary
+    val bg = if (IsCyberpunk && selected) AccentFill else if (focused) FocusSurface else if (selected && tonal) AccentSoft else if (selected) AccentFill else Surface2
+    val fg = if (IsCyberpunk && selected) Color.White else if (focused) FocusText else if (selected && tonal) Accent else if (selected) Color.White else TextSecondary
     Box(
         modifier
             .heightIn(min = 48.dp)
+            .then(if (focused && IsCyberpunk) Modifier.border(3.dp, FocusRing, RoundedCornerShape(999.dp)) else Modifier)
             .semantics { this.selected = selected }
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = src, indication = null, enabled = !busy, role = Role.Button, onClick = onClick),
@@ -449,7 +451,7 @@ fun MediaPosterCard(
     val pressed by src.collectIsPressedAsState()
     var focused by remember { mutableStateOf(false) }
     val s = pressFocusScale(pressed, focused)
-    val shape = RoundedCornerShape(cornerRadius)
+    val shape = cyberShape(RoundedCornerShape(cornerRadius))
     Box(
         modifier
             .layerScale(s)
@@ -457,7 +459,7 @@ fun MediaPosterCard(
             .shadow(if (focused) 18.dp else 0.dp, shape)
             .clip(shape)
             .background(BackgroundCard2)
-            .then(if (focused) Modifier.border(3.dp, Color.White, shape) else Modifier)
+            .then(if (focused) Modifier.themeFocusBorder(3.dp, shape) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .then(
                 if (onLongClick != null)
@@ -584,7 +586,7 @@ fun JoabButton(
         !enabled -> Surface2
         tone == ButtonTone.PRIMARY -> Color.White
         tone == ButtonTone.ON -> AccentSoft
-        tone == ButtonTone.DANGER -> Danger.copy(alpha = .9f)
+        tone == ButtonTone.DANGER -> DangerButtonFill
         else -> Surface2
     }
     val fg = when {
@@ -599,7 +601,7 @@ fun JoabButton(
             .heightIn(min = if (compact) 48.dp else 52.dp)
             .clip(shape)
             .then(if (tone == ButtonTone.PRIMARY && enabled) Modifier.background(PrimaryActionBrush) else Modifier.background(bg))
-            .then(if (showFocus) Modifier.border(3.dp, if (tone == ButtonTone.PRIMARY && enabled) Accent else Color.White, shape) else Modifier)
+            .then(if (showFocus) Modifier.border(3.dp, if (IsCyberpunk) FocusRing else if (tone == ButtonTone.PRIMARY && enabled) Accent else FocusRing, shape) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .then(if (tv && !(enabled && !busy)) Modifier.semantics { disabled() } else Modifier)
             .clickable(
@@ -749,20 +751,20 @@ fun SettingsRow(
     modifier: Modifier = Modifier,
     sub: String? = null,
     busy: Boolean = false,
-    iconTint: Color = TextPrimary,
+    iconTint: Color = if (IsCyberpunk) NeonSecondary else TextPrimary,
     trailing: (@Composable () -> Unit)? = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = TextTertiary) },
     onClick: (() -> Unit)? = null,
 ) {
     val src = remember { MutableInteractionSource() }
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(14.dp)
+    val shape = cyberShape(RoundedCornerShape(14.dp))
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .clip(shape)
             .background(if (focused) AccentSoft else BackgroundCard2)
-            .then(if (focused) Modifier.border(2.dp, Color.White, shape) else Modifier)
+            .then(if (focused) Modifier.themeFocusBorder(2.dp, shape) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .then(if (onClick != null) Modifier.pressScale(src, 0.98f).clickable(src, null, enabled = !busy, role = Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -789,12 +791,14 @@ fun SettingsSection(title: String, modifier: Modifier = Modifier) {
 /** Cartão de resumo com degradê azulado (.set-summary e .store-detail). */
 @Composable
 fun SummaryCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val panelShape = cyberShape(RoundedCornerShape(20.dp))
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF18212C), Color(0xFF141414)), start = Offset(0f, 0f), end = Offset(600f, 900f)))
-            .border(1.dp, BorderSubtle, RoundedCornerShape(20.dp))
+            .clip(panelShape)
+            .background(Brush.linearGradient(if (IsCyberpunk) listOf(Surface2, BackgroundCard) else listOf(Color(0xFF18212C), Color(0xFF141414)), start = Offset(0f, 0f), end = Offset(600f, 900f)))
+            .cyberPanel()
+            .border(1.dp, BorderSubtle, panelShape)
             .padding(20.dp),
         content = content,
     )

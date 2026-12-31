@@ -1,5 +1,7 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.live
 
+import com.joabtv.app.ui.theme.*
 import android.view.KeyEvent as AndroidKey
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -197,7 +199,7 @@ internal fun LiveGuideGrid(
                     val cellKey = "${c.id}|cell"
                     Row(
                         Modifier.width(channelWidth).fillMaxHeight().clip(shape).background(if (playing) AccentSoft else BackgroundCard2)
-                            .then(if (cellFocused) Modifier.border(if (tv) .2.r else 2.dp, androidx.compose.ui.graphics.Color.White, shape) else Modifier)
+                            .then(if (cellFocused) Modifier.border(if (tv) .2.r else 2.dp, FocusRing, shape) else Modifier)
                             .focusRequester(requesters.getOrPut(cellKey) { FocusRequester() })
                             .onFocusChanged { cellFocused = it.isFocused; if (it.isFocused) shown.value = c to null }
                             .then(if (tv) Modifier.tvClick({ onTune(c.id) }, { onFavorite(c.id) }) else Modifier.combinedClickable(onClick = { onTune(c.id) }, onLongClick = { onFavorite(c.id) }))
@@ -292,7 +294,7 @@ private fun GridBlock(
         Column(
             Modifier.fillMaxSize().clip(shape)
                 .background(if (live) AccentSoft else if (empty) androidx.compose.ui.graphics.Color.White.copy(alpha = .05f) else BackgroundCard2)
-                .then(if (focused) Modifier.border(if (tv) .2.r else 2.dp, androidx.compose.ui.graphics.Color.White, shape) else Modifier)
+                .then(if (focused) Modifier.border(if (tv) .2.r else 2.dp, FocusRing, shape) else Modifier)
                 .focusRequester(requester)
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() else onBlur() }
                 .then(if (tv) Modifier.tvClick(onTune, onFavorite) else Modifier.combinedClickable(onClick = onTune, onLongClick = onFavorite))

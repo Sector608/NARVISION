@@ -1,6 +1,7 @@
 // NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.navigation
 
+import com.joabtv.app.ui.theme.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -835,14 +836,14 @@ private fun TouchRailItem(
 ) {
     Column(Modifier.fillMaxWidth().heightIn(min = 64.dp)
         .clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
-        .background(if (selected) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Transparent)
+        .background(if (selected) SelectionFill else androidx.compose.ui.graphics.Color.Transparent)
         .semantics { this.selected = selected }
         .clickable(role = androidx.compose.ui.semantics.Role.Tab, onClick = onClick).padding(horizontal = 5.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (profile != null) com.joabtv.app.ui.settings.ProfileAvatar(profile, 28.dp)
-        else Icon(icon, null, tint = if (selected) com.joabtv.app.ui.theme.TextOnLight else com.joabtv.app.ui.theme.TextSecondary,
+        else Icon(icon, null, tint = if (selected) SelectionText else com.joabtv.app.ui.theme.TextSecondary,
             modifier = Modifier.size(26.dp))
-        Text(label, color = if (selected) com.joabtv.app.ui.theme.TextOnLight else com.joabtv.app.ui.theme.TextSecondary,
+        Text(label, color = if (selected) SelectionText else com.joabtv.app.ui.theme.TextSecondary,
             fontSize = 11.sp, lineHeight = 15.sp, maxLines = 3, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
@@ -891,7 +892,7 @@ private fun MoviesBottomBar(
 @Composable
 private fun TouchMenuRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
-        .background(if (selected) com.joabtv.app.ui.theme.AccentSoft else com.joabtv.app.ui.theme.BackgroundCard)
+        .background(if (selected && IsCyberpunk) AccentFill else if (selected) com.joabtv.app.ui.theme.AccentSoft else com.joabtv.app.ui.theme.BackgroundCard)
         .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Icon(icon, null, tint = com.joabtv.app.ui.theme.TextPrimary, modifier = Modifier.size(24.dp))
@@ -909,11 +910,11 @@ private fun MoviesBottomBarItem(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier.heightIn(min = 52.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
-        .background(if (selected) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Transparent)
+        .background(if (selected) SelectionFill else androidx.compose.ui.graphics.Color.Transparent)
         .semantics { this.selected = selected }
         .clickable(role = androidx.compose.ui.semantics.Role.Tab, onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(icon, contentDescription = label,
-            tint = if (selected) com.joabtv.app.ui.theme.TextOnLight else com.joabtv.app.ui.theme.TextSecondary,
+            tint = if (selected) SelectionText else com.joabtv.app.ui.theme.TextSecondary,
             modifier = Modifier.size(26.dp))
     }
 }

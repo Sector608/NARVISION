@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.tv
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -390,7 +391,8 @@ fun Modifier.tvClick(onClick: () -> Unit, onLongClick: (() -> Unit)? = null, ena
 
 private val NoNeighbors: () -> List<MovieItem> = { emptyList() }
 
-private val PosterPlaceholder = androidx.compose.ui.graphics.painter.ColorPainter(BackgroundCard2)
+private val PosterPlaceholder: androidx.compose.ui.graphics.painter.Painter
+    @Composable get() { val color = BackgroundCard2; return remember(color) { androidx.compose.ui.graphics.painter.ColorPainter(color) } }
 
 @Composable
 fun TvPoster(
@@ -425,7 +427,7 @@ fun TvPoster(
     val context = LocalContext.current
     val image = remember(context, art.url) { ImageRequest.Builder(context).data(art.url).build() }
     val s = tvFocusScaleState(focused, 1.06f)
-    val shape = RoundedCornerShape(0.9.r)
+    val shape = cyberShape(RoundedCornerShape(0.9.r))
     var imageFailed by remember(art.url) { mutableStateOf(false) }
     val noUrl = art.url.isNullOrBlank()
     Column(modifier.then(if (width == Dp.Unspecified) Modifier.fillMaxWidth() else Modifier.width(width))) {
@@ -438,7 +440,7 @@ fun TvPoster(
                 .clip(shape)
                 // O fundo só aparece quando não há imagem. Com a imagem carregada ele era uma camada inteira desenhada por baixo.
                 .then(if (imageFailed || noUrl) Modifier.background(BackgroundCard2) else Modifier)
-                .then(if (focused) Modifier.border(0.22.r, Color.White, shape) else Modifier)
+                .then(if (focused) Modifier.themeFocusBorder(0.22.r, shape) else Modifier)
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
                 .tvClick(onClick, onLongClick),
         ) {
@@ -513,12 +515,12 @@ fun TvWideCard(
 ) {
     var focused by remember { mutableStateOf(false) }
     val s = tvFocusScaleState(focused, 1.05f)
-    val shape = RoundedCornerShape(0.9.r)
+    val shape = cyberShape(RoundedCornerShape(0.9.r))
     Column(modifier.width(width)) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(16f / 9f).tvFocusLayer(s, cached = true)
                 .shadow(if (focused) 1.2.r else 0.dp, shape).clip(shape).background(BackgroundCard2)
-                .then(if (focused) Modifier.border(0.22.r, Color.White, shape) else Modifier)
+                .then(if (focused) Modifier.themeFocusBorder(0.22.r, shape) else Modifier)
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
                 .tvClick(onClick, onLongClick),
         ) {
@@ -561,7 +563,7 @@ fun TvCastCard(name: String, role: String, photo: String, onClick: () -> Unit) {
     ) {
         Box(
             Modifier.size(8.6.r).tvFocusLayer(s).clip(CircleShape).background(Surface2)
-                .then(if (focused) Modifier.border(0.22.r, Color.White, CircleShape) else Modifier),
+                .then(if (focused) Modifier.themeFocusBorder(0.22.r, CircleShape) else Modifier),
             contentAlignment = Alignment.Center,
         ) {
             if (photo.isNotBlank()) AsyncImage(photo, name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -594,7 +596,7 @@ fun TvButton(
     val bg = when {
         !enabled -> Surface2
         primary -> Color.White
-        on -> AccentSoft
+        on -> if (IsCyberpunk) AccentFill else AccentSoft
         else -> Surface2
     }
     val fg = when {
@@ -606,7 +608,7 @@ fun TvButton(
     Row(
         modifier
             .tvFocusLayer(s)
-            .then(if (focused) Modifier.border(0.22.r, Color.White, shape).padding(0.2.r) else Modifier.padding(0.2.r))
+            .then(if (focused) Modifier.themeFocusBorder(0.22.r, shape).padding(0.2.r) else Modifier.padding(0.2.r))
             .height(3.6.r)
             .clip(shape)
             .then(if (primary && enabled) Modifier.background(PrimaryActionBrush) else Modifier.background(bg))
@@ -633,8 +635,8 @@ fun TvChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modi
     val shape = RoundedCornerShape(50)
     Row(
         modifier.tvFocusLayer(s).height(2.7.r).clip(shape)
-            .background(if (selected) Accent else Surface2)
-            .then(if (focused) Modifier.border(0.2.r, Color.White, shape) else Modifier)
+            .background(if (selected && IsCyberpunk) AccentFill else if (selected) Accent else Surface2)
+            .then(if (focused) Modifier.themeFocusBorder(0.2.r, shape) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .tvClick(onClick)
             .padding(horizontal = 1.2.r),

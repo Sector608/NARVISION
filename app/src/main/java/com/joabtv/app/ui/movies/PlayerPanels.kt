@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.movies
 
 import androidx.compose.foundation.background
@@ -166,7 +167,7 @@ private fun SourcePanelRow(action: TvPlayerAction, focused: Boolean, movieTitle:
         action.active -> AccentSoft
         else -> Color.White.copy(alpha = 0.05f)
     }
-    val fg = if (focused) TextOnLight else Color.White
+    val fg = if (focused) FocusText else Color.White
     val subColor = if (focused) Color(0xFF444444) else TextTertiary
     val rowMod = Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp)).background(bg)
         .then(if (action.active && !focused) Modifier.border(1.dp, Accent.copy(alpha = 0.45f), RoundedCornerShape(14.dp)) else Modifier)
@@ -217,7 +218,7 @@ private fun SourcePanelRow(action: TvPlayerAction, focused: Boolean, movieTitle:
             (config.screenWidthDp < 600 ||
                 androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f)
         val trailing: @Composable () -> Unit = {
-            val tint = if (focused) TextOnLight else if (action.active) Accent else TextTertiary
+            val tint = if (focused) FocusText else if (action.active) Accent else TextTertiary
             if (action.busy) SpinningIcon(tint = tint, size = 20.dp)
             else Icon(when { action.active -> Icons.Default.Check; action.keepOpen -> Icons.Default.Tune; else -> Icons.Default.SkipNext },
                 null, tint = tint, modifier = Modifier.size(20.dp))

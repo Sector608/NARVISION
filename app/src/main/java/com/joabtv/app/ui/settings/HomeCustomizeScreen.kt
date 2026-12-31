@@ -519,7 +519,7 @@ private fun PillButton(
             .heightIn(min = 48.dp)
             .clip(shape)
             .background(Surface2)
-            .then(if (focused) Modifier.border(3.dp, Color.White, shape) else Modifier)
+            .then(if (focused) Modifier.themeFocusBorder(3.dp, shape) else Modifier)
             .onFocusChanged { focused = it.isFocused; onFocus(it.isFocused) }
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
             .clickable(interactionSource = src, indication = null, role = Role.Button, onClick = onClick)
@@ -700,7 +700,7 @@ private fun RowLine(r: HRow, number: Int?, moving: Boolean, tv: Boolean, modifie
         modifier
             .heightIn(min = 64.dp).clip(shape)
             .background(if (focused || moving) AccentSoft else BackgroundCard2)
-            .then(if (moving) Modifier.border(2.dp, Accent, shape) else if (focused) Modifier.border(2.dp, Color.White, shape) else Modifier)
+            .then(if (moving) Modifier.border(2.dp, Accent, shape) else if (focused) Modifier.themeFocusBorder(2.dp, shape) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .semantics(mergeDescendants = true) {
                 contentDescription = desc

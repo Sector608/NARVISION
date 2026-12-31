@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.tv
 
 import android.widget.Toast
@@ -313,7 +314,7 @@ private fun MonthCell(day: Long, inMonth: Boolean, today: Boolean, events: List<
             .background(if (inMonth) BackgroundCard2 else Color.Transparent)
             .then(
                 when {
-                    focused -> Modifier.border(0.22.r, Color.White, shape)
+                    focused -> Modifier.themeFocusBorder(0.22.r, shape)
                     today -> Modifier.border(0.14.r, Accent, shape)
                     else -> Modifier
                 }
@@ -376,7 +377,7 @@ private fun DayRow(e: CalEvent, modifier: Modifier, onClick: () -> Unit, onOptio
     val shape = RoundedCornerShape(0.8.r)
     Row(
         modifier.fillMaxWidth().clip(shape).background(if (focused) Surface2 else Color.Transparent)
-            .then(if (focused) Modifier.border(0.2.r, Color.White, shape) else Modifier)
+            .then(if (focused) Modifier.themeFocusBorder(0.2.r, shape) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .optionsKey(onOptions)
             .tvClick(onClick, onOptions)

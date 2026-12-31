@@ -1,5 +1,7 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.settings
 
+import com.joabtv.app.ui.theme.*
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -159,7 +161,7 @@ private fun PhotoTile(name: String, url: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     Box(
         Modifier.size(76.dp).clip(shape).background(Surface2)
-            .then(if (focused) Modifier.border(3.dp, Color.White, shape) else Modifier)
+            .then(if (focused) Modifier.themeFocusBorder(3.dp, shape) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .semantics { contentDescription = name }
             .clickable(role = Role.Button, onClick = onClick),
