@@ -1,6 +1,7 @@
 // NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.settings
 
+import com.joabtv.app.ui.common.tvToggleRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -169,17 +170,19 @@ fun UsenetScreen(onBack: () -> Unit, vm: UsenetViewModel = hiltViewModel()) {
                 item(key = "serverForm") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(if (cfg.servers.isEmpty()) "Adicionar provedor" else "Adicionar provedor de reserva", color = TextPrimary, fontSize = 15.sp)
-                        TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> OutlinedTextField(host, { host = it.trim().take(253) }, label = { Text("Servidor (ex. news.provedor.com)") }, singleLine = true, modifier = gate) }
+                        TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> com.joabtv.app.ui.common.TvFormField(host, { host = it.trim().take(253) }, label = { Text("Servidor (ex. news.provedor.com)") }, singleLine = true, modifier = gate) }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            TvTextFieldGate(Modifier.weight(1f)) { gate -> OutlinedTextField(port, { port = it.filter(Char::isDigit).take(5) }, label = { Text("Porta") }, singleLine = true,
+                            TvTextFieldGate(Modifier.weight(1f)) { gate -> com.joabtv.app.ui.common.TvFormField(port, { port = it.filter(Char::isDigit).take(5) }, label = { Text("Porta") }, singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = gate) }
-                            TvTextFieldGate(Modifier.weight(1f)) { gate -> OutlinedTextField(conns, { conns = it.filter(Char::isDigit).take(2) }, label = { Text("Conexões") }, singleLine = true,
+                            TvTextFieldGate(Modifier.weight(1f)) { gate -> com.joabtv.app.ui.common.TvFormField(conns, { conns = it.filter(Char::isDigit).take(2) }, label = { Text("Conexões") }, singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = gate) }
-                            Text("TLS", color = TextSecondary, fontSize = 13.sp)
-                            Switch(checked = tls, onCheckedChange = { tls = it; port = if (it) "563" else "119" })
+                            Row(Modifier.tvToggleRow {tls=!tls;port=if(tls) "563" else "119"}, verticalAlignment=Alignment.CenterVertically) {
+                                Text("TLS", color = TextSecondary, fontSize = 13.sp)
+                                com.joabtv.app.ui.common.TvRowSwitch(checked = tls, onCheckedChange = { tls = it; port = if (it) "563" else "119" })
+                            }
                         }
-                        TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> OutlinedTextField(user, { user = it.take(200) }, label = { Text("Usuário") }, singleLine = true, modifier = gate) }
-                        TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> OutlinedTextField(pass, { pass = it.take(200) }, label = { Text("Senha") }, singleLine = true,
+                        TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> com.joabtv.app.ui.common.TvFormField(user, { user = it.take(200) }, label = { Text("Usuário") }, singleLine = true, modifier = gate) }
+                        TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> com.joabtv.app.ui.common.TvFormField(pass, { pass = it.take(200) }, label = { Text("Senha") }, singleLine = true,
                             visualTransformation = PasswordVisualTransformation(), modifier = gate) }
                         // Só o domínio, como nos outros players. https://, caminho, usuário e porta colados saem.
                         val okServer = cleanUsenetHost(host).isNotEmpty() && (port.toIntOrNull() ?: 0) in 1..65535
@@ -205,11 +208,11 @@ fun UsenetScreen(onBack: () -> Unit, vm: UsenetViewModel = hiltViewModel()) {
                 item(key = "indexerForm") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Adicionar indexador Newznab", color = TextPrimary, fontSize = 15.sp)
-                        TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> OutlinedTextField(idxName, { idxName = it.take(60) }, label = { Text("Nome") }, singleLine = true, modifier = gate) }
-                        TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> OutlinedTextField(idxUrl, { idxUrl = it.trim().take(300) }, label = { Text("Endereço (ex. https://api.indexador.com)") }, singleLine = true, modifier = gate) }
-                        TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> OutlinedTextField(idxKey, { idxKey = it.trim().take(200) }, label = { Text("Chave da API") }, singleLine = true,
+                        TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> com.joabtv.app.ui.common.TvFormField(idxName, { idxName = it.take(60) }, label = { Text("Nome") }, singleLine = true, modifier = gate) }
+                        TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> com.joabtv.app.ui.common.TvFormField(idxUrl, { idxUrl = it.trim().take(300) }, label = { Text("Endereço (ex. https://api.indexador.com)") }, singleLine = true, modifier = gate) }
+                        TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> com.joabtv.app.ui.common.TvFormField(idxKey, { idxKey = it.trim().take(200) }, label = { Text("Chave da API") }, singleLine = true,
                             visualTransformation = PasswordVisualTransformation(), modifier = gate) }
-                        TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> OutlinedTextField(idxPath, { idxPath = it.trim().take(100) }, label = { Text("Caminho da API (padrão /api)") }, singleLine = true, modifier = gate) }
+                        TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> com.joabtv.app.ui.common.TvFormField(idxPath, { idxPath = it.trim().take(100) }, label = { Text("Caminho da API (padrão /api)") }, singleLine = true, modifier = gate) }
                         val okIdx = idxName.isNotBlank() && idxUrl.startsWith("http") && idxKey.isNotBlank()
                         JoabButton("Salvar indexador", {
                             vm.addIndexer(UsenetIndexer(idxName, idxUrl, idxKey, apiPath = idxPath)); idxName = ""; idxUrl = ""; idxKey = ""; idxPath = "/api"
@@ -222,7 +225,7 @@ fun UsenetScreen(onBack: () -> Unit, vm: UsenetViewModel = hiltViewModel()) {
                         Text("Alguns indexadores recusam o pedido sem um user agent de navegador. Vale para a busca e o download do NZB. Vazio usa o padrão do NARVISION.",
                             color = TextSecondary, fontSize = 13.sp)
                         TvTextFieldGate(Modifier.fillMaxWidth()) { gate ->
-                            OutlinedTextField(ua, { ua = it.take(200) }, label = { Text("User agent dos pedidos ao indexador") },
+                            com.joabtv.app.ui.common.TvFormField(ua, { ua = it.take(200) }, label = { Text("User agent dos pedidos ao indexador") },
                                 placeholder = { Text(NewznabClient.DEFAULT_USER_AGENT) }, singleLine = true, modifier = gate)
                         }
                         JoabButton("Salvar user agent", { vm.setUserAgent(ua) }, if (tv) Modifier.fillMaxWidth() else Modifier, compact = true,
@@ -257,7 +260,7 @@ private fun UsenetItem(
                 JoabButton(if (on) "Desligar" else "Ligar", onToggle, compact = true, enabled = free)
                 JoabButton("Remover", onRemove, icon = Icons.Default.Delete, compact = true, enabled = free)
             } else {
-                Switch(checked = on, onCheckedChange = { onToggle() }, enabled = free)
+                com.joabtv.app.ui.common.TvRowSwitch(checked = on, onCheckedChange = { onToggle() }, enabled = free)
                 IconButton(onClick = onRemove, enabled = free) { Icon(Icons.Default.Delete, "Remover", tint = TextSecondary) }
             }
         }

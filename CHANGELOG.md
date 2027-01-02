@@ -1,5 +1,30 @@
 # Histórico de alterações
 
+## 0.2.10
+
+- Celular: tocar e segurar títulos abre o mesmo painel lateral original da TV, incluindo destinos de listas expandidos no painel.
+- Dimensões, áreas de toque e quebra de texto adaptadas ao celular, com temas e posicionamento preservados.
+- Continuar assistindo usa o mesmo painel, preservando detalhes, marcar como assistido e remoção.
+
+## 0.2.9
+
+- Listas personalizadas selecionáveis diretamente na Minha Lista.
+- Criar nova lista abre diretamente o formulário de criação.
+- Destinos de listas expandidos dentro do painel original do título, sem criação ou janela sobreposta.
+
+## 0.2.8
+
+- TV: atalhos integrados ao painel original, sem menu intermediário; soltura do OK não aciona a primeira opção.
+- Ao remover um canal dos favoritos, o foco permanece no canal vizinho enquanto houver canais.
+- Campos de texto na TV separam navegação e edição; OK abre o teclado, concluir/fechar retorna à navegação preservando o texto.
+- Linhas com interruptores recebem o foco inteiro no modo TV.
+
+## 0.2.7
+
+- Atalhos de títulos na TV e listas personalizadas por perfil, com dupla confirmação para excluir listas com conteúdo.
+- Favoritos de Ao vivo sempre visíveis; protege a soltura do OK após pressionamento longo.
+- Tema renomeado para Cyberpunk, com magenta mais violeta e a preferência existente preservada.
+
 ## 0.2.6
 
 - Corrige sobreposição do contorno de foco ciano no Cyberpunk Neon.

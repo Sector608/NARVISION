@@ -43,6 +43,8 @@ fun ContinueCard(
     episode: String = "",
     onLongClick: (() -> Unit)? = null,
 ) {
+    var actionsOpen by remember(item) { mutableStateOf(false) }
+    if(actionsOpen) TitleActionsDialog(item,{actionsOpen=false},{actionsOpen=false;onClick()})
     val width = continueCardWidth()
     val font = LocalDensity.current.fontScale.coerceAtLeast(1f)
     val height = maxOf(width.value * 9 / 16, 156f + 76f * (font - 1f)).dp
@@ -53,7 +55,7 @@ fun ContinueCard(
         else artwork?.imageUrl.orEmpty().ifBlank { item.backdropUrl }.ifBlank { item.posterUrl }
     Box(Modifier.width(width).height(height).clip(shape).background(BackgroundCard)
         .onFocusChanged { focused = it.isFocused }
-        .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick, onLongClickLabel = "Opções do título")
+        .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = {if(onLongClick!=null)onLongClick() else actionsOpen=true}, onLongClickLabel = "Opções do título")
         .then(if (focused) Modifier.themeFocusBorder(2.dp, shape) else Modifier)) {
         AsyncImage(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { failed = true })
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(

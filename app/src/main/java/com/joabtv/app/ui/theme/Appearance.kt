@@ -27,7 +27,7 @@ internal data class AppPalette(
 internal fun paletteFor(theme: AppTheme): AppPalette = when (theme) {
     AppTheme.GRAPHITE -> AppPalette(Color(0xFFA7CAFF), Color(0xFF202C3C), Color(0xFF377BCE), Color(0xFF1565C0), Color(0xFFF5F5F5), Color(0xFFF5F5F5), Color(0xFF111111))
     AppTheme.OCEAN -> AppPalette(Color(0xFFA7CAFF), Color(0xFF1C2B40), Color(0xFF397FD7), Color(0xFF296EBC), Color(0xFF296EBC), Color(0xFF545BC0), Color.White)
-    AppTheme.CYBERPUNK_NEON -> AppPalette(Color(0xFFFF0090), Color(0xFF102C40), Color(0xFFB80068), Color(0xFFB80068), Color(0xFFB80068), Color(0xFFB80068), Color.White, neon = true)
+    AppTheme.CYBERPUNK_NEON -> AppPalette(Color(0xFFFF00D4), Color(0xFF102C40), Color(0xFFAC008F), Color(0xFFAC008F), Color(0xFFAC008F), Color(0xFFAC008F), Color.White, neon = true)
     AppTheme.JADE -> AppPalette(Color(0xFF9DE0BF), Color(0xFF1B3026), Color(0xFF287C5E), Color(0xFF246E68), Color(0xFF287C5E), Color(0xFF246E68), Color.White)
 }
 

@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.tv
 
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +31,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun TvContinueOptions(
+    item: com.joabtv.app.domain.model.MovieItem,
     title: String,
     episode: String,
     canMark: Boolean,
@@ -39,11 +41,13 @@ internal fun TvContinueOptions(
     onDismiss: () -> Unit,
 ) {
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(100); runCatching { first.requestFocus() } }
+    val tv=com.joabtv.app.ui.common.LocalIsTv.current
+    LaunchedEffect(tv) { if(tv) {delay(100); runCatching { first.requestFocus() }} }
     TvSourcePanel(title, episode.replace(':', ' '), onDismiss) {
         TvButton("Ir para detalhes", onDetails, Modifier.fillMaxWidth().focusRequester(first), icon = Icons.Default.Info)
         if (canMark) TvButton("Marcar como assistido", onMark, Modifier.fillMaxWidth(), icon = Icons.Default.CheckCircle)
         TvButton("Remover de Continuar assistindo", onRemove, Modifier.fillMaxWidth(), icon = Icons.Default.DeleteOutline)
+        com.joabtv.app.ui.common.TitleActionRows(item, onDetails, onDismiss)
         TvButton("Fechar", onDismiss, Modifier.fillMaxWidth())
     }
 }
@@ -92,6 +96,7 @@ internal fun TvEpisodeOptions(
 /** Segurar OK num cartão de fileira da Início. Mesmos itens do webOS (home.js, openCardMenu). */
 @Composable
 internal fun TvRowOptions(
+    item: com.joabtv.app.domain.model.MovieItem,
     title: String,
     rowTitle: String,
     onDetails: () -> Unit,
@@ -105,6 +110,7 @@ internal fun TvRowOptions(
         TvButton("Ver detalhes", onDetails, Modifier.fillMaxWidth().focusRequester(first), icon = Icons.Default.Info)
         TvButton("Esconder esta fileira", onHide, Modifier.fillMaxWidth(), icon = Icons.Default.VisibilityOff)
         TvButton("Organizar a Início", onOrganize, Modifier.fillMaxWidth(), icon = Icons.Default.GridView)
+        com.joabtv.app.ui.common.TitleActionRows(item, onDetails, onDismiss)
         TvButton("Fechar", onDismiss, Modifier.fillMaxWidth())
     }
 }

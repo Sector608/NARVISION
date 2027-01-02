@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.settings
 
 import android.content.ActivityNotFoundException
@@ -156,7 +157,7 @@ fun BackupDialog(
                     title = "Incluir chaves e sessões",
                     sub = if (includeSecrets) "Inclui Trakt, Debrid, Usenet, Trackers e chave TMDB" else "Somente addons, histórico, lista, plugins e layout",
                     trailing = {
-                        Switch(
+                        com.joabtv.app.ui.common.TvRowSwitch(
                             checked = includeSecrets,
                             onCheckedChange = null,
                             colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Accent),
@@ -332,7 +333,7 @@ private fun LanClientPromptDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Digite o IP com porta e o PIN de 4 dígitos exibidos no outro aparelho.", color = TextSecondary, fontSize = 13.sp)
-                OutlinedTextField(
+                com.joabtv.app.ui.common.TvFormField(
                     value = host,
                     onValueChange = { host = it },
                     label = { Text("IP e porta (ex. 192.168.1.50:48123)") },
@@ -345,7 +346,7 @@ private fun LanClientPromptDialog(
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                com.joabtv.app.ui.common.TvFormField(
                     value = pin,
                     onValueChange = { raw -> pin = raw.filter { it.isDigit() }.take(4) },
                     label = { Text("PIN de 4 dígitos") },
@@ -388,7 +389,7 @@ private fun PasteJsonDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Cole o conteúdo completo do arquivo .json de backup.", color = TextSecondary, fontSize = 13.sp)
-                OutlinedTextField(
+                com.joabtv.app.ui.common.TvFormField(
                     value = text,
                     onValueChange = { text = it },
                     maxLines = 6,

@@ -51,7 +51,7 @@ fun VerifyPinDialog(verifyPin: (String) -> Boolean, onVerified: () -> Unit, onDi
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Digite o PIN pra continuar.", color = TextSecondary, fontSize = 13.sp)
                 com.joabtv.app.ui.common.TvTextFieldGate { gate ->
-                    OutlinedTextField(
+                    com.joabtv.app.ui.common.TvFormField(
                         value = pin,
                         onValueChange = { pin = it.filter(Char::isDigit).take(4); wrong = false },
                         label = { Text("PIN (4 dígitos)") },
@@ -111,7 +111,7 @@ fun SetPinDialog(title: String = "Definir PIN dos pais", persistPin: (String) ->
                     color = TextSecondary, fontSize = 13.sp, lineHeight = 18.sp,
                 )
                 com.joabtv.app.ui.common.TvTextFieldGate { gate ->
-                    OutlinedTextField(
+                    com.joabtv.app.ui.common.TvFormField(
                         value = pin, onValueChange = { pin = it.filter(Char::isDigit).take(4) },
                         label = { Text("Novo PIN (4 dígitos)") }, singleLine = true,
                         enabled = !busy,
@@ -125,7 +125,7 @@ fun SetPinDialog(title: String = "Definir PIN dos pais", persistPin: (String) ->
                     )
                 }
                 com.joabtv.app.ui.common.TvTextFieldGate { gate ->
-                    OutlinedTextField(
+                    com.joabtv.app.ui.common.TvFormField(
                         value = confirm, onValueChange = { confirm = it.filter(Char::isDigit).take(4) },
                         label = { Text("Confirme o PIN") }, singleLine = true,
                         enabled = !busy,

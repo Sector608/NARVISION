@@ -344,7 +344,7 @@ fun SettingsScreen(
                         title = "Fontes só no player",
                         sub = if (sourcesInPlayer) "A página do filme ou série mostra elenco e relacionados sem a lista de fontes. O Assistir escolhe a fonte sozinho e a troca fica no player"
                             else "Desligada. A página do filme ou série mostra a lista de fontes para escolher",
-                        trailing = { Switch(colors = themeSwitchColors(), checked = sourcesInPlayer, onCheckedChange = { viewModel.setSourcesInPlayer(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
+                        trailing = { com.joabtv.app.ui.common.TvRowSwitch(colors = themeSwitchColors(), checked = sourcesInPlayer, onCheckedChange = { viewModel.setSourcesInPlayer(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
                         onClick = { viewModel.setSourcesInPlayer(!sourcesInPlayer) },
                     )
                 }
@@ -353,7 +353,7 @@ fun SettingsScreen(
                     title = "Trailer no destaque",
                     sub = "Toca sem som depois de 5 s parado num título da Início",
                     // A linha liga e desliga. O Switch fica fora do caminho do controle.
-                    trailing = { Switch(colors = themeSwitchColors(), checked = heroTrailer, onCheckedChange = { viewModel.setHeroTrailer(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
+                    trailing = { com.joabtv.app.ui.common.TvRowSwitch(colors = themeSwitchColors(), checked = heroTrailer, onCheckedChange = { viewModel.setHeroTrailer(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
                     onClick = { viewModel.setHeroTrailer(!heroTrailer) },
                 )
                 com.joabtv.app.ui.common.SettingsRow(
@@ -370,7 +370,7 @@ fun SettingsScreen(
                     icon = Icons.Default.ClosedCaption,
                     title = "Legenda ao abrir",
                     sub = if (subOn) "Liga sozinha em ${SubLangs.label(subLang)} quando o título tiver" else "Desligada. Dá para ligar no player, em Legendas",
-                    trailing = { Switch(colors = themeSwitchColors(), checked = subOn, onCheckedChange = { viewModel.setSubOn(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
+                    trailing = { com.joabtv.app.ui.common.TvRowSwitch(colors = themeSwitchColors(), checked = subOn, onCheckedChange = { viewModel.setSubOn(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
                     onClick = { viewModel.setSubOn(!subOn) },
                 )
                 com.joabtv.app.ui.common.SettingsRow(
@@ -386,7 +386,7 @@ fun SettingsScreen(
                     title = "Legenda forçada automática",
                     sub = if (forcedSubs) "Liga sozinha a faixa forçada em ${SubLangs.label(subLang)} (só as falas em outro idioma) quando a legenda completa não liga"
                         else "Desligada. Dá para escolher a faixa forçada no player, em Legendas",
-                    trailing = { Switch(colors = themeSwitchColors(), checked = forcedSubs, onCheckedChange = { viewModel.setForcedSubs(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
+                    trailing = { com.joabtv.app.ui.common.TvRowSwitch(colors = themeSwitchColors(), checked = forcedSubs, onCheckedChange = { viewModel.setForcedSubs(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
                     onClick = { viewModel.setForcedSubs(!forcedSubs) },
                 )
                 val subAutoSync by viewModel.subAutoSync.collectAsStateWithLifecycle()
@@ -395,7 +395,7 @@ fun SettingsScreen(
                     title = "Sincronia automática da legenda",
                     sub = if (subAutoSync) "Compara a legenda externa com a legenda do próprio vídeo e acerta o atraso. Na dúvida, não mexe"
                         else "Desligada. O botão Ajustar sozinho continua no player, em Legendas",
-                    trailing = { Switch(colors = themeSwitchColors(), checked = subAutoSync, onCheckedChange = { viewModel.setSubAutoSync(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
+                    trailing = { com.joabtv.app.ui.common.TvRowSwitch(colors = themeSwitchColors(), checked = subAutoSync, onCheckedChange = { viewModel.setSubAutoSync(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
                     onClick = { viewModel.setSubAutoSync(!subAutoSync) },
                 )
                 val subSize by viewModel.subSize.collectAsStateWithLifecycle()
@@ -417,14 +417,14 @@ fun SettingsScreen(
                     icon = Icons.Default.PlayCircle,
                     title = "Pular abertura automaticamente",
                     sub = "Pula aberturas identificadas ou marcadas neste perfil. Desligada por padrão.",
-                    trailing = { Switch(colors = themeSwitchColors(), checked = autoSkipIntro, onCheckedChange = viewModel::setAutoSkipIntro, modifier = Modifier.focusProperties { canFocus = false }) },
+                    trailing = { com.joabtv.app.ui.common.TvRowSwitch(colors = themeSwitchColors(), checked = autoSkipIntro, onCheckedChange = viewModel::setAutoSkipIntro, modifier = Modifier.focusProperties { canFocus = false }) },
                     onClick = { viewModel.setAutoSkipIntro(!autoSkipIntro) },
                 )
                 com.joabtv.app.ui.common.SettingsRow(
                     icon = Icons.Default.PlayCircle,
                     title = "Pular encerramento automaticamente",
                     sub = "Pula encerramentos identificados, preservando cenas pós-créditos conhecidas. Desligada por padrão.",
-                    trailing = { Switch(colors = themeSwitchColors(), checked = autoSkipOutro, onCheckedChange = viewModel::setAutoSkipOutro, modifier = Modifier.focusProperties { canFocus = false }) },
+                    trailing = { com.joabtv.app.ui.common.TvRowSwitch(colors = themeSwitchColors(), checked = autoSkipOutro, onCheckedChange = viewModel::setAutoSkipOutro, modifier = Modifier.focusProperties { canFocus = false }) },
                     onClick = { viewModel.setAutoSkipOutro(!autoSkipOutro) },
                 )
                 val sourceTimeout by viewModel.sourceTimeout.collectAsStateWithLifecycle()
@@ -434,7 +434,7 @@ fun SettingsScreen(
                     icon = Icons.Default.Refresh,
                     title = "Troca automática de fonte",
                     sub = if (autoSwitch) "Pula para outra fonte caso a atual falhe ou demore para carregar" else "Desativada. O player mantém a fonte escolhida sem trocar sozinho",
-                    trailing = { Switch(colors = themeSwitchColors(), checked = autoSwitch, onCheckedChange = { viewModel.setAutoSwitch(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
+                    trailing = { com.joabtv.app.ui.common.TvRowSwitch(colors = themeSwitchColors(), checked = autoSwitch, onCheckedChange = { viewModel.setAutoSwitch(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
                     onClick = { viewModel.setAutoSwitch(!autoSwitch) },
                 )
                 if (autoSwitch) {
@@ -455,14 +455,14 @@ fun SettingsScreen(
                     icon = Icons.Default.Bolt,
                     title = "Melhoria de qualidade",
                     sub = if (autoUpgrade) "Tenta subir para resolução superior como 1080p ou 4K em segundo plano" else "Desativada. Mantém a resolução que abriu",
-                    trailing = { Switch(colors = themeSwitchColors(), checked = autoUpgrade, onCheckedChange = { viewModel.setAutoUpgrade(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
+                    trailing = { com.joabtv.app.ui.common.TvRowSwitch(colors = themeSwitchColors(), checked = autoUpgrade, onCheckedChange = { viewModel.setAutoUpgrade(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
                     onClick = { viewModel.setAutoUpgrade(!autoUpgrade) },
                 )
                 com.joabtv.app.ui.common.SettingsRow(
                     icon = Icons.Default.Extension,
                     title = "Debrid apenas com cache",
                     sub = if (debridCachedOnly) "Evita fontes sem cache que exigiriam baixar no servidor debrid" else "Permite todas as fontes debrid mesmo sem cache imediato",
-                    trailing = { Switch(colors = themeSwitchColors(), checked = debridCachedOnly, onCheckedChange = { viewModel.setDebridCachedOnly(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
+                    trailing = { com.joabtv.app.ui.common.TvRowSwitch(colors = themeSwitchColors(), checked = debridCachedOnly, onCheckedChange = { viewModel.setDebridCachedOnly(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
                     onClick = { viewModel.setDebridCachedOnly(!debridCachedOnly) },
                 )
                 // Cache da sessão do player. Sem escolha salva vale ligado no celular e desligado na TV, igual ao PlayCache.enabled.
@@ -478,7 +478,7 @@ fun SettingsScreen(
                         playCacheRoom -> "Guarda o trecho que já tocou, até 1 GB, e apaga ao sair do player. Voltar no vídeo fica instantâneo"
                         else -> "Ligada, mas o aparelho tem menos de 1,5 GB livres. Nada é guardado até sobrar espaço"
                     },
-                    trailing = { Switch(colors = themeSwitchColors(), checked = playCacheOn, onCheckedChange = { viewModel.setPlayCache(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
+                    trailing = { com.joabtv.app.ui.common.TvRowSwitch(colors = themeSwitchColors(), checked = playCacheOn, onCheckedChange = { viewModel.setPlayCache(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
                     onClick = { viewModel.setPlayCache(!playCacheOn) },
                 )
 
@@ -538,7 +538,7 @@ fun SettingsScreen(
                     icon = Icons.Default.Refresh,
                     title = "Medidor de quadros",
                     sub = "Mostra no canto da tela os quadros por segundo e de onde vem o tempo, para medir no aparelho",
-                    trailing = { Switch(colors = themeSwitchColors(), checked = frameMeter, onCheckedChange = { viewModel.setFrameMeter(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
+                    trailing = { com.joabtv.app.ui.common.TvRowSwitch(colors = themeSwitchColors(), checked = frameMeter, onCheckedChange = { viewModel.setFrameMeter(it) }, modifier = Modifier.focusProperties { canFocus = false }) },
                     onClick = { viewModel.setFrameMeter(!frameMeter) },
                 )
                 com.joabtv.app.ui.common.SettingsRow(
@@ -606,7 +606,7 @@ fun SettingsScreen(
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     com.joabtv.app.ui.common.TvTextFieldGate(Modifier.weight(1f)) { gate ->
-                        OutlinedTextField(
+                        com.joabtv.app.ui.common.TvFormField(
                             value = tmdbDraft,
                             onValueChange = { tmdbDraft = it },
                             label = { Text("Sua chave TMDB (opcional)") },
@@ -893,7 +893,7 @@ private fun PosterTemplateDialog(current: String, onSave: (String) -> Unit, onDi
                     color = TextSecondary,
                 )
                 com.joabtv.app.ui.common.TvTextFieldGate(Modifier.fillMaxWidth()) { gate ->
-                    OutlinedTextField(
+                    com.joabtv.app.ui.common.TvFormField(
                         value = draft,
                         onValueChange = { draft = it },
                         label = { Text("Link do modelo") },
@@ -1116,7 +1116,7 @@ internal fun TrackerDialog(provider: TrackerProvider, viewModel: SettingsViewMod
                         TrackerProvider.MDBLIST -> "Use o ID do aplicativo Device Code registrado no MDBList."
                         else -> "Use o ID do aplicativo registrado no WeTrakr. A chave de aplicativo e o token de usuário são diferentes."
                     }, color = TextSecondary)
-                    OutlinedTextField(value = clientId, onValueChange = { clientId = it }, enabled = !busy,
+                    com.joabtv.app.ui.common.TvFormField(value = clientId, onValueChange = { clientId = it }, enabled = !busy,
                         label = { Text("ID do aplicativo") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     }
                     Button(enabled = !busy && clientId.isNotBlank(), onClick = {
@@ -1156,7 +1156,7 @@ internal fun TrackerDialog(provider: TrackerProvider, viewModel: SettingsViewMod
                     }
                     Text("Fechar esta janela cancela a espera.", color = TextSecondary)
                 }
-                if (keyField) OutlinedTextField(
+                if (keyField) com.joabtv.app.ui.common.TvFormField(
                     value = text,
                     onValueChange = { text = it },
                     enabled = !busy,

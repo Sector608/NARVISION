@@ -126,7 +126,7 @@ fun PluginsScreen(onBack: () -> Unit, onAddons: () -> Unit, onLive: () -> Unit, 
                 ui.message?.let { item { Text(it, color = TextSecondary, modifier = Modifier.fillMaxWidth().background(Surface2, RoundedCornerShape(12.dp)).padding(14.dp)) } }
                 ui.error?.let { item { Text(it, color = TextPrimary, modifier = Modifier.fillMaxWidth().background(Surface2, RoundedCornerShape(12.dp)).padding(14.dp)) } }
                 item {
-                    OutlinedTextField(query, { query = it.take(100) }, singleLine = true, label = { Text("Buscar provedor ou repositório") }, modifier = Modifier.fillMaxWidth(), colors = pluginTextColors())
+                    com.joabtv.app.ui.common.TvFormField(query, { query = it.take(100) }, singleLine = true, label = { Text("Buscar provedor ou repositório") }, modifier = Modifier.fillMaxWidth(), colors = pluginTextColors())
                 }
                 item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -245,7 +245,7 @@ private fun pluginTextColors() = OutlinedTextFieldDefaults.colors(focusedTextCol
 @Composable
 private fun PluginInputDialog(title: String, label: String, ok: String, busy: Boolean, onClose: () -> Unit, multiline: Boolean = false, onSave: (String) -> Unit) {
     var value by remember { mutableStateOf("") }
-    AlertDialog(onDismissRequest = onClose, title = { Text(title) }, text = { OutlinedTextField(value, { value = it.take(if (multiline) 2 * 1024 * 1024 else 8192) }, label = { Text(label) }, singleLine = !multiline, maxLines = if (multiline) 8 else 1, colors = pluginTextColors()) },
+    AlertDialog(onDismissRequest = onClose, title = { Text(title) }, text = { com.joabtv.app.ui.common.TvFormField(value, { value = it.take(if (multiline) 2 * 1024 * 1024 else 8192) }, label = { Text(label) }, singleLine = !multiline, maxLines = if (multiline) 8 else 1, colors = pluginTextColors()) },
         confirmButton = { TextButton(onClick = { onSave(value) }, enabled = !busy && value.isNotBlank()) { Text(ok) } }, dismissButton = { TextButton(onClick = onClose) { Text("Cancelar") } }, containerColor = BackgroundCard, titleContentColor = TextPrimary, textContentColor = TextSecondary)
 }
 @Composable
@@ -257,11 +257,11 @@ private fun PluginSourceTestDialog(title: String, onClose: () -> Unit, onTest: (
     AlertDialog(onDismissRequest = onClose, title = { Text("Testar $title") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Informe o identificador do título no TMDB. O teste não ativa o provedor.")
-            OutlinedTextField(tmdb, { tmdb = it.filter(Char::isDigit).take(9) }, label = { Text("Identificador TMDB") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), colors = pluginTextColors())
+            com.joabtv.app.ui.common.TvFormField(tmdb, { tmdb = it.filter(Char::isDigit).take(9) }, label = { Text("Identificador TMDB") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), colors = pluginTextColors())
             Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(series, { series = it }); Text("Série") }
             if (series) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(season, { season = it.filter(Char::isDigit).take(4) }, label = { Text("Temporada") }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), colors = pluginTextColors())
-                OutlinedTextField(episode, { episode = it.filter(Char::isDigit).take(4) }, label = { Text("Episódio") }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), colors = pluginTextColors())
+                com.joabtv.app.ui.common.TvFormField(season, { season = it.filter(Char::isDigit).take(4) }, label = { Text("Temporada") }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), colors = pluginTextColors())
+                com.joabtv.app.ui.common.TvFormField(episode, { episode = it.filter(Char::isDigit).take(4) }, label = { Text("Episódio") }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), colors = pluginTextColors())
             }
         }
     }, confirmButton = { TextButton(enabled = (tmdb.toIntOrNull() ?: 0) > 0 && (!series || (season.toIntOrNull() ?: 0) > 0 && (episode.toIntOrNull() ?: 0) > 0), onClick = { onTest(tmdb.toInt(), series, season.toIntOrNull(), episode.toIntOrNull()) }) { Text("Testar fontes") } }, dismissButton = { TextButton(onClick = onClose) { Text("Cancelar") } }, containerColor = BackgroundCard, titleContentColor = TextPrimary, textContentColor = TextSecondary)
@@ -282,10 +282,10 @@ private fun PluginSettingsDialog(editor: PluginsViewModel.Editor, error: String?
                     val value = values.opt(field.key)?.takeUnless { it == JSONObject.NULL } ?: field.defaultValue
                     when (field.type) {
                         "header" -> Text(field.label, color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp))
-                        "toggle" -> SettingsRow(icon = Icons.Default.Tune, title = field.label, sub = field.description, trailing = { Switch(value == true || value == "true", { set(field.key, it) }, colors = themeSwitchColors(), modifier = Modifier.focusProperties { canFocus = false }) }, onClick = { set(field.key, value != true && value != "true") })
+                        "toggle" -> SettingsRow(icon = Icons.Default.Tune, title = field.label, sub = field.description, trailing = { com.joabtv.app.ui.common.TvRowSwitch(value == true || value == "true", { set(field.key, it) }, colors = themeSwitchColors(), modifier = Modifier.focusProperties { canFocus = false }) }, onClick = { set(field.key, value != true && value != "true") })
                         "select", "multiselect" -> SettingsRow(icon = Icons.Default.List, title = field.label, sub = if (field.type == "multiselect") "${(value as? JSONArray)?.length() ?: 0} opções" else field.options.firstOrNull { it.second.toString() == value?.toString() }?.first ?: "Escolher", onClick = { select = field })
                         else -> Column {
-                            OutlinedTextField(value?.toString().orEmpty(), { set(field.key, it.take(16384)) }, label = { Text(field.label) }, singleLine = field.type == "number" || field.type == "slider", maxLines = 4,
+                            com.joabtv.app.ui.common.TvFormField(value?.toString().orEmpty(), { set(field.key, it.take(16384)) }, label = { Text(field.label) }, singleLine = field.type == "number" || field.type == "slider", maxLines = 4,
                                 visualTransformation = if (field.secret) PasswordVisualTransformation() else VisualTransformation.None,
                                 keyboardOptions = KeyboardOptions(keyboardType = if (field.type == "number" || field.type == "slider") KeyboardType.Decimal else if (field.secret) KeyboardType.Password else KeyboardType.Text), modifier = Modifier.fillMaxWidth(), colors = pluginTextColors())
                             if (field.description.isNotBlank()) Text(field.description, color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 5.dp))

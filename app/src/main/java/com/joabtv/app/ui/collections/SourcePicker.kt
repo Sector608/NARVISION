@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.collections
 
 import androidx.compose.foundation.background
@@ -50,7 +51,7 @@ internal fun fieldColors() = OutlinedTextFieldDefaults.colors(
 /** Campo de texto do editor. [url] liga o teclado de link e desliga a correção. */
 @Composable
 internal fun EditorField(label: String, value: String, onChange: (String) -> Unit, url: Boolean = false, number: Boolean = false, hint: String? = null) {
-    OutlinedTextField(
+    com.joabtv.app.ui.common.TvFormField(
         value = value, onValueChange = onChange, singleLine = true,
         label = { Text(label) },
         placeholder = hint?.let { { Text(it, color = TextTertiary) } },
@@ -73,7 +74,7 @@ internal fun SwitchLine(title: String, sub: String?, checked: Boolean, onChange:
             Text(title, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             sub?.let { Text(it, color = TextSecondary, fontSize = 13.sp, lineHeight = 18.sp) }
         }
-        Switch(checked = checked, onCheckedChange = onChange, colors = collectionSwitchColors())
+        com.joabtv.app.ui.common.TvRowSwitch(checked = checked, onCheckedChange = onChange, colors = collectionSwitchColors())
     }
 }
 
@@ -224,7 +225,7 @@ private fun SearchTab(st: CollectionEditorViewModel.Ui, vm: CollectionEditorView
                 FilterChipPill("Filmes", media == "MOVIE", { media = "MOVIE" })
                 FilterChipPill("Séries", media == "TV", { media = "TV" })
             }
-            OutlinedTextField(
+            com.joabtv.app.ui.common.TvFormField(
                 value = q, onValueChange = { q = it; vm.search(kind, it) }, singleLine = true,
                 leadingIcon = { Icon(Icons.Default.Search, null, tint = TextSecondary) },
                 placeholder = { Text("Nome do ${kind.label.lowercase()}", color = TextTertiary) },

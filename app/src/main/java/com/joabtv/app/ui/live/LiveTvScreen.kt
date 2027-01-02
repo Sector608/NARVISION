@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.live
 
 import androidx.compose.foundation.background
@@ -96,7 +97,7 @@ fun LiveTvScreen(
         }
 
         if (searching) {
-            OutlinedTextField(
+            com.joabtv.app.ui.common.TvFormField(
                 value = v.query, onValueChange = viewModel::setQuery, singleLine = true,
                 placeholder = { Text("Nome do canal ou grupo") },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = pad, vertical = 4.dp),
@@ -117,7 +118,7 @@ fun LiveTvScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item { com.joabtv.app.ui.common.FilterChipPill("Todos ${v.total}", v.filter == LiveTvViewModel.ALL, { viewModel.setFilter(LiveTvViewModel.ALL) }) }
-            if (v.favoriteCount > 0) item {
+            item {
                 com.joabtv.app.ui.common.FilterChipPill("Favoritos ${v.favoriteCount}", v.filter == LiveTvViewModel.FAV, { viewModel.setFilter(LiveTvViewModel.FAV) }, icon = Icons.Default.Star)
             }
             if (v.recentCount > 0) item {

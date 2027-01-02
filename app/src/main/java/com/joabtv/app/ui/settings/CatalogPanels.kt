@@ -481,7 +481,7 @@ fun AddonRowsPanel(
             if (st.items.size <= ROWS_BULK_TOP) bulkRow()
             if (st.items.size > ROWS_PAGE) {
                 TvTextFieldGate(Modifier.fillMaxWidth()) { gate ->
-                    OutlinedTextField(
+                    com.joabtv.app.ui.common.TvFormField(
                         value = query, onValueChange = { query = it; limit = ROWS_PAGE }, singleLine = true,
                         leadingIcon = { Icon(Icons.Default.Search, null, tint = TextTertiary) },
                         placeholder = { Text("Buscar fileira entre ${catNum(st.items.size)}", color = TextTertiary, fontSize = 14.sp) },

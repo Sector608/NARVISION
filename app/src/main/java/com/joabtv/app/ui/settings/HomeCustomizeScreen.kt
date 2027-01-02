@@ -771,7 +771,7 @@ private fun PhoneRow(r: HRow, number: Int?, a: RowActions, heroKey: String) {
         if (r.orphan) {
             JoabButton("Tirar", a.drop, icon = Icons.Default.Delete, tone = ButtonTone.DANGER, compact = true)
         } else {
-            Switch(
+            com.joabtv.app.ui.common.TvRowSwitch(
                 checked = r.appear, onCheckedChange = null,
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = Color.White, checkedTrackColor = Accent,
@@ -862,7 +862,7 @@ private fun HeroPanel(st: HState, onPick: (HomeCustomizeViewModel.HeroOption) ->
     SidePanelDialog("Destaque da Início", onDismiss, sub = "O banner grande do topo") {
         if (opts.size > 20) {
             TvTextFieldGate(Modifier.fillMaxWidth()) { gate ->
-                OutlinedTextField(
+                com.joabtv.app.ui.common.TvFormField(
                     value = query, onValueChange = { query = it }, singleLine = true,
                     leadingIcon = { Icon(Icons.Default.Search, null, tint = TextTertiary) },
                     placeholder = { Text("Buscar fileira entre ${opts.size - 1}", color = TextTertiary, fontSize = 14.sp) },
@@ -934,7 +934,7 @@ private fun RenameDialog(r: HRow, onSave: (String) -> Unit, onDismiss: () -> Uni
         ) {
             Text("Nome da fileira", color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             TvTextFieldGate(Modifier.fillMaxWidth().focusRequester(first), label = "Nome da fileira") { gate ->
-                OutlinedTextField(
+                com.joabtv.app.ui.common.TvFormField(
                     value = text, onValueChange = { text = it.take(60) }, singleLine = true,
                     textStyle = androidx.compose.ui.text.TextStyle(color = TextPrimary, fontSize = 16.sp),
                     shape = RoundedCornerShape(14.dp),

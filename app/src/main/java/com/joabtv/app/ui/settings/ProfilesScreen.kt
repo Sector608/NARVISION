@@ -485,7 +485,7 @@ private fun ProfileEditDialog(
                     if (tv) com.joabtv.app.ui.common.SettingsRow(
                         icon = Icons.Default.Edit, title = name.ifBlank { "Sem nome" }, sub = "Renomear",
                         modifier = Modifier.weight(1f), onClick = { naming = true },
-                    ) else OutlinedTextField(
+                    ) else com.joabtv.app.ui.common.TvFormField(
                         value = name, onValueChange = { name = it.take(20) },
                         label = { Text("Nome") }, singleLine = true, modifier = Modifier.weight(1f),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -515,7 +515,7 @@ private fun ProfileEditDialog(
                         Text("Limite indicativo configurável; sem classificação é bloqueado", color = TextTertiary, fontSize = 12.sp)
                     }
                     // A linha inteira já liga e desliga. O controle não precisa parar no Switch.
-                    Switch(checked = kids, onCheckedChange = { kids = it }, modifier = Modifier.focusProperties { canFocus = false })
+                    com.joabtv.app.ui.common.TvRowSwitch(checked = kids, onCheckedChange = { kids = it }, modifier = Modifier.focusProperties { canFocus = false })
                 }
                 if (onParental != null) com.joabtv.app.ui.common.SettingsRow(
                     icon = Icons.Default.Edit, title = "Controle parental", sub = "Classificação máxima e bloqueio de títulos sem classificação", onClick = onParental,

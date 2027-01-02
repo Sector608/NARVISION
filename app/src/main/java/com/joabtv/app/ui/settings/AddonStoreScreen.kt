@@ -220,7 +220,7 @@ private fun StoreHeader(st: AddonStoreViewModel.UiState, vm: AddonStoreViewModel
             )
         }
         com.joabtv.app.ui.common.TvTextFieldGate(Modifier.fillMaxWidth().padding(horizontal = com.joabtv.app.ui.common.pagePadding())) { gate ->
-            OutlinedTextField(
+            com.joabtv.app.ui.common.TvFormField(
                 value = st.query,
                 onValueChange = vm::setQuery,
                 singleLine = true,
@@ -438,7 +438,7 @@ private fun ConfigFormDialog(a: CommunityAddon, onDismiss: () -> Unit, onDone: (
                                 }
                             }
                         }
-                        else -> OutlinedTextField(
+                        else -> com.joabtv.app.ui.common.TvFormField(
                             value = values[c.key].orEmpty(),
                             onValueChange = { values[c.key] = it; msg = null },
                             label = { Text(label, fontSize = 12.sp) },

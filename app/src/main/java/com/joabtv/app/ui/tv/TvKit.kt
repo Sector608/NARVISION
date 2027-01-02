@@ -79,10 +79,12 @@ import kotlinx.coroutines.awaitCancellation
 // assim a TV fica com as mesmas proporções do webOS em qualquer densidade. O Tamanho da interface
 // (Configurações, Aparência) multiplica esse rem.
 
+internal val LocalTouchPanelRem = staticCompositionLocalOf<Float?> { null }
+
 /** dp de 1rem do webOS nesta tela. */
 @Composable
 @ReadOnlyComposable
-fun remDp(): Float = LocalConfiguration.current.let { tvRem(it.screenWidthDp, it.screenHeightDp) } * LocalUiScale.current
+fun remDp(): Float = LocalTouchPanelRem.current ?: (LocalConfiguration.current.let { tvRem(it.screenWidthDp, it.screenHeightDp) } * LocalUiScale.current)
 
 internal fun tvRem(widthDp: Int, heightDp: Int): Float =
     minOf(widthDp / 120f, heightDp / 67.5f).coerceAtLeast(1f)
@@ -103,7 +105,7 @@ val Number.r: Dp
 
 /** Tamanho de fonte em rem do webOS, sem a escala de fonte do sistema (igual ao CSS). */
 val Number.rs: TextUnit
-    @Composable @ReadOnlyComposable get() = (toFloat() * remDp() / LocalDensity.current.fontScale).sp
+    @Composable @ReadOnlyComposable get() = (toFloat() * remDp() / if(LocalTouchPanelRem.current != null) 1f else LocalDensity.current.fontScale).sp
 
 /** Margem lateral das telas na mesma proporção do webOS. */
 val tvPad: Dp @Composable @ReadOnlyComposable get() = 3.4.r
@@ -381,9 +383,11 @@ internal fun Modifier.tvFocusLayer(scale: State<Float>, cached: Boolean): Modifi
 /** Clique de TV sem o anel genérico (cada cartão desenha o próprio foco). Segurar OK = [onLongClick]. */
 @OptIn(ExperimentalFoundationApi::class)
 fun Modifier.tvClick(onClick: () -> Unit, onLongClick: (() -> Unit)? = null, enabled: Boolean = true): Modifier = composed {
-    combinedClickable(
+    val releaseToken=remember { Any() }
+    DisposableEffect(releaseToken) { onDispose { LongPressRelease.focusLost(releaseToken) } }
+    this.onFocusChanged { if(!it.hasFocus) LongPressRelease.focusLost(releaseToken) }.combinedClickable(
         interactionSource = remember { MutableInteractionSource() }, indication = null,
-        enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick,
+        enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick?.let { action -> { LongPressRelease.arm(releaseToken); action() } },
     )
 }
 
@@ -408,10 +412,13 @@ fun TvPoster(
     typeBadge: String? = null,
     onFocus: () -> Unit = {},
     onLongClick: (() -> Unit)? = null,
+    existingMenu: Boolean = false,
     qualityNeighbors: () -> List<MovieItem> = NoNeighbors,
     /** Forma da fileira ou da grade (poster, landscape ou square). Nulo usa a do próprio título. */
     posterShape: String? = null,
 ) {
+    var actionsOpen by remember(item) { mutableStateOf(false) }
+    if(actionsOpen) com.joabtv.app.ui.common.TitleActionsDialog(item,{actionsOpen=false},{actionsOpen=false;onClick()},onLongClick)
     val title = item.title
     var focused by remember { mutableStateOf(false) }
     val kind = posterShape ?: item.posterShape
@@ -442,7 +449,7 @@ fun TvPoster(
                 .then(if (imageFailed || noUrl) Modifier.background(BackgroundCard2) else Modifier)
                 .then(if (focused) Modifier.themeFocusBorder(0.22.r, shape) else Modifier)
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
-                .tvClick(onClick, onLongClick),
+                .tvClick(onClick, { LongPressRelease.arm(); if (existingMenu && onLongClick != null) onLongClick() else actionsOpen=true }),
         ) {
             if (imageFailed || noUrl) Text(
                 title, color = TextTertiary, fontSize = 1.05.rs, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
@@ -609,12 +616,12 @@ fun TvButton(
         modifier
             .tvFocusLayer(s)
             .then(if (focused) Modifier.themeFocusBorder(0.22.r, shape).padding(0.2.r) else Modifier.padding(0.2.r))
-            .height(3.6.r)
+            .then(if(LocalTouchPanelRem.current != null) Modifier.heightIn(min=48.dp) else Modifier.height(3.6.r))
             .clip(shape)
             .then(if (primary && enabled) Modifier.background(PrimaryActionBrush) else Modifier.background(bg))
             .onFocusChanged { focused = it.isFocused }
             .tvClick({ if (enabled && !busy) onClick() })
-            .padding(horizontal = 1.7.r),
+            .padding(horizontal = 1.7.r, vertical=if(LocalTouchPanelRem.current != null) 10.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (busy) {
@@ -624,7 +631,7 @@ fun TvButton(
             Icon(icon, null, tint = fg, modifier = Modifier.size(1.5.r))
             Spacer(Modifier.width(0.6.r))
         }
-        Text(label, color = fg, fontSize = 1.1.rs, fontWeight = FontWeight.Bold, fontFamily = Inter, maxLines = 1)
+        Text(label, color = fg, fontSize = 1.1.rs, fontWeight = FontWeight.Bold, fontFamily = Inter, maxLines = if(LocalTouchPanelRem.current != null) 3 else 1)
     }
 }
 

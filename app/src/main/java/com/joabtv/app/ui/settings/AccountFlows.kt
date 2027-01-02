@@ -232,14 +232,14 @@ private fun EmailDialog(f: AccountsViewModel.LoginFlow.Email, busy: Boolean, vm:
         LiveDialogTitle("Entrar no ${a.label}")
         LiveDialogBody("Use o e-mail e a senha da conta.")
         TvTextFieldGate(Modifier.fillMaxWidth().focusRequester(firstFocus), label = "E-mail") { gate ->
-            OutlinedTextField(
+            com.joabtv.app.ui.common.TvFormField(
                 value = email, onValueChange = { email = it.trim() }, singleLine = true, label = { Text("E-mail") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next, autoCorrectEnabled = false),
                 keyboardActions = next, modifier = gate, colors = colors,
             )
         }
         TvTextFieldGate(Modifier.fillMaxWidth(), label = "Senha") { gate ->
-            OutlinedTextField(
+            com.joabtv.app.ui.common.TvFormField(
                 value = pass, onValueChange = { pass = it }, singleLine = true, label = { Text("Senha") },
                 visualTransformation = if (showPass) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(
@@ -256,7 +256,7 @@ private fun EmailDialog(f: AccountsViewModel.LoginFlow.Email, busy: Boolean, vm:
         }
         if (a == Account.NUVIO) {
             if (serverOpen) TvTextFieldGate(Modifier.fillMaxWidth(), label = "Servidor próprio") { gate ->
-                OutlinedTextField(
+                com.joabtv.app.ui.common.TvFormField(
                     value = server, onValueChange = { server = it.trim() }, singleLine = true,
                     label = { Text("Servidor próprio (vazio usa o oficial)") }, placeholder = { Text("api.nuvio.tv") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done, autoCorrectEnabled = false),

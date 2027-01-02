@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import com.joabtv.app.ui.common.tvToggleRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -249,7 +250,7 @@ private fun InstallCard(
         }
 
         com.joabtv.app.ui.common.TvTextFieldGate(Modifier.fillMaxWidth()) { gate ->
-            OutlinedTextField(
+            com.joabtv.app.ui.common.TvFormField(
                 value = input,
                 onValueChange = onInputChange,
                 singleLine = true,
@@ -359,7 +360,7 @@ private fun AddonCard(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().tvToggleRow(onToggle), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // Logo + posição na prioridade
             Box {
                 Box(
@@ -423,7 +424,7 @@ private fun AddonCard(
             }
 
             // Ativo/inativo
-            Switch(
+            com.joabtv.app.ui.common.TvRowSwitch(
                 checked = addon.enabled,
                 onCheckedChange = { onToggle() },
                 colors = SwitchDefaults.colors(
@@ -550,7 +551,7 @@ private fun AddonCard(
         // sem precisar remover e reinstalar (o que jogaria ele pro fim da prioridade).
         if (editing) {
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(
+            com.joabtv.app.ui.common.TvFormField(
                 value = editText,
                 onValueChange = { editText = it },
                 label = { Text("Endereço do manifest", color = TextTertiary, fontSize = 12.sp) },
@@ -603,7 +604,7 @@ private fun JotvCatalogCard(on: Boolean, rowsOn: Int, onToggle: () -> Unit, onCu
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().tvToggleRow(onToggle), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
                 Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(Surface2).alpha(contentAlpha),
                 contentAlignment = Alignment.Center,
@@ -632,7 +633,7 @@ private fun JotvCatalogCard(on: Boolean, rowsOn: Int, onToggle: () -> Unit, onCu
                     )
                 }
             }
-            Switch(
+            com.joabtv.app.ui.common.TvRowSwitch(
                 checked = on,
                 onCheckedChange = { onToggle() },
                 colors = SwitchDefaults.colors(

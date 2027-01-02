@@ -1,9 +1,11 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app
 
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import com.joabtv.app.ui.tv.guardLongPressRelease
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -84,7 +86,7 @@ class MainActivity : ComponentActivity() {
                     com.joabtv.app.ui.common.LocalPosterQuality provides posterQuality,
                     com.joabtv.app.ui.common.LocalPosterTemplate provides posterTemplate,
                 ) {
-                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().guardLongPressRelease()) {
                         MoviesNavigation(
                             deviceLayout = deviceLayout,
                             onRestartApp = { restartApp() },

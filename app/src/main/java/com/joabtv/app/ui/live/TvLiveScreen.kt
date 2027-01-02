@@ -87,11 +87,16 @@ fun TvLiveScreen(
     val v by viewModel.view.collectAsStateWithLifecycle()
     var pickingSource by remember { mutableStateOf(false) }
     var searching by remember { mutableStateOf(false) }
-    val firstCard = remember { FocusRequester() }
+    val channelFocus = remember { mutableMapOf<String,FocusRequester>() }
+    val guideFocus = remember { FocusRequester() }
+    var pendingFocus by remember { mutableStateOf<String?>(null) }
+    var pendingRemoval by remember { mutableStateOf<String?>(null) }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    v.rows.forEach { channelFocus.getOrPut(it.channel.id) { FocusRequester() } }
     var seeded by remember { mutableStateOf(false) }
     // O foco entra no primeiro canal quando a lista chega, uma vez só, para uma atualização não puxar o foco de quem está nos botões.
     LaunchedEffect(v.rows.isNotEmpty()) {
-        if (!seeded && v.rows.isNotEmpty()) { seeded = true; withFrameNanos { }; runCatching { firstCard.requestFocus() } }
+        if (!seeded && v.rows.isNotEmpty()) { seeded = true; withFrameNanos { }; runCatching { channelFocus[v.rows.first().channel.id]?.requestFocus() } }
     }
 
     if (pickingSource) TvScaled {
@@ -110,8 +115,28 @@ fun TvLiveScreen(
     }
 
     val columns = tvColumns(4)
+    LaunchedEffect(v.rows.map {it.channel.id},pendingFocus) {
+        val target=pendingFocus ?: return@LaunchedEffect
+        if(v.rows.any {it.channel.id==pendingRemoval})return@LaunchedEffect
+        if(target.isEmpty()) {
+            if(v.rows.isNotEmpty())return@LaunchedEffect
+            listState.scrollToItem(0)
+            withFrameNanos { }
+            runCatching {guideFocus.requestFocus()}
+        } else {
+            val index=v.rows.indexOfFirst {it.channel.id==target}
+            if(index<0)return@LaunchedEffect
+            val rowIndex=3 + (if(v.error!=null) 1 else 0) + index/columns
+            if(listState.layoutInfo.visibleItemsInfo.none {it.index==rowIndex}) listState.scrollToItem(rowIndex)
+            withFrameNanos { }
+            runCatching {channelFocus[target]?.requestFocus()}
+        }
+        pendingFocus=null
+        pendingRemoval=null
+        channelFocus.keys.retainAll(v.rows.map {it.channel.id}.toSet())
+    }
     TvScrollArea(inset = 2.r) {
-        LazyColumn(Modifier.fillMaxSize().background(Background), contentPadding = PaddingValues(bottom = 4.r)) {
+        LazyColumn(Modifier.fillMaxSize().background(Background), state=listState, contentPadding = PaddingValues(bottom = 4.r)) {
             item {
                 Column(Modifier.padding(horizontal = tvPad).padding(top = 2.4.r, bottom = .6.r)) {
                     TvEyebrow("TV ao vivo")
@@ -142,7 +167,7 @@ fun TvLiveScreen(
             }
             item {
                 TvRow(gap = .8.r, vertical = .3.r) {
-                    item { TvButton("Guia de TV", onGuide, icon = Icons.Default.GridView) }
+                    item { TvButton("Guia de TV", onGuide, Modifier.focusRequester(guideFocus), icon = Icons.Default.GridView) }
                     item { TvButton("Fonte · ${v.sources.firstOrNull { it.first == v.sourceId }?.second ?: "Todas as fontes"}", { pickingSource = true }, icon = Icons.Default.LiveTv) }
                     item { TvButton(if (v.loading) "Atualizando" else "Atualizar", { if (!v.loading) viewModel.reload() }, icon = Icons.Default.Refresh, busy = v.loading) }
                     item {
@@ -157,7 +182,7 @@ fun TvLiveScreen(
             item {
                 TvRow(gap = .6.r, vertical = .2.r) {
                     item { TvChip("Todos ${v.total}", v.filter == LiveTvViewModel.ALL, { viewModel.setFilter(LiveTvViewModel.ALL) }) }
-                    if (v.favoriteCount > 0) item { TvChip("Favoritos ${v.favoriteCount}", v.filter == LiveTvViewModel.FAV, { viewModel.setFilter(LiveTvViewModel.FAV) }, icon = Icons.Default.Star) }
+                    item { TvChip("Favoritos ${v.favoriteCount}", v.filter == LiveTvViewModel.FAV, { viewModel.setFilter(LiveTvViewModel.FAV) }, icon = Icons.Default.Star) }
                     if (v.recentCount > 0) item { TvChip("Recentes ${v.recentCount}", v.filter == LiveTvViewModel.RECENT, { viewModel.setFilter(LiveTvViewModel.RECENT) }) }
                     if (v.groups.size > 1) v.groups.forEach { (g, n) -> item(key = "g:$g") { TvChip("$g $n", v.filter == "g:$g", { viewModel.setFilter("g:$g") }) } }
                 }
@@ -176,8 +201,15 @@ fun TvLiveScreen(
                         Box(Modifier.weight(1f)) {
                             LaunchedEffect(row.channel.id, v.now / 300_000L) { viewModel.ensureGuide(row.channel.id) }
                             TvChannelCard(
-                                row, v.now, onClick = { onPlay(row.channel.id) }, onLongClick = { viewModel.toggleFavorite(row.channel.id) },
-                                requester = if (lineIndex == 0 && column == 0) firstCard else null,
+                                row, v.now, onClick = { onPlay(row.channel.id) }, onLongClick = {
+                                    if(v.filter==LiveTvViewModel.FAV && row.favorite) {
+                                        com.joabtv.app.ui.tv.LongPressRelease.arm()
+                                        pendingRemoval=row.channel.id
+                                        pendingFocus=com.joabtv.app.ui.tv.AdjacentFocus.afterRemoval(v.rows.map {it.channel.id},row.channel.id).orEmpty()
+                                    }
+                                    viewModel.toggleFavorite(row.channel.id)
+                                },
+                                requester = channelFocus[row.channel.id],
                             )
                         }
                     }

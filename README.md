@@ -34,7 +34,7 @@ Encontre títulos com filtros e acompanhe os lançamentos no calendário.
 - Pulo automático de abertura e encerramento: opções independentes, desligadas por padrão e dependentes dos trechos identificados.
 - Temas e consulta de atualizações do NARVISION.
 
-### Também tem Cyberpunk Neon
+### Também tem Cyberpunk
 
 Um tema opcional com fundos azul-escuros, seleção magenta, foco ciano e detalhes geométricos. Ative em **Configurações → Aparência → Tema**. As capturas desta página mostram o tema padrão; os demais temas continuam disponíveis.
 

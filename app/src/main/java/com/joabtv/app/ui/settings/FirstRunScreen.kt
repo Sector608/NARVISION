@@ -313,7 +313,7 @@ private fun ProfileStep(
         if (tv) SettingsRow(
             icon = Icons.Default.Edit, title = name.ifBlank { "Sem nome" }, sub = "Toque para editar",
             modifier = Modifier.weight(1f), onClick = onRename,
-        ) else OutlinedTextField(
+        ) else com.joabtv.app.ui.common.TvFormField(
             value = name, onValueChange = onName,
             label = { Text("Nome do perfil") }, singleLine = true, modifier = Modifier.weight(1f),
             colors = OutlinedTextFieldDefaults.colors(

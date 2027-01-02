@@ -1,5 +1,5 @@
-NARVISION 0.2.6 — fontes e licenças
-https://github.com/Sector608/NARVISION/tree/v0.2.6
-https://github.com/Sector608/NARVISION/releases/tag/v0.2.6
+NARVISION 0.2.10 — fontes e licenças
+https://github.com/Sector608/NARVISION/tree/v0.2.10
+https://github.com/Sector608/NARVISION/releases/tag/v0.2.10
 Na Release, consulte o pacote de fontes correspondentes das bibliotecas GPL/MPL.
 As chaves de serviços e a chave privada de assinatura não fazem parte dos fontes.

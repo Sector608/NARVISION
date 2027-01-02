@@ -253,48 +253,64 @@ fun TvTextPrompt(
  * controle). OK no campo libera a digitação e o teclado abre, sair do campo trava de novo.
  * No celular desenha o campo direto.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TvTextFieldGate(modifier: Modifier = Modifier, label: String? = null, field: @Composable (Modifier) -> Unit) {
     if (!LocalIsTv.current) { field(modifier); return }
     var editing by remember { mutableStateOf(false) }
+    var navigationFocus by remember { mutableStateOf(false) }
+    var restoreNavigation by remember { mutableStateOf(false) }
+    var exitDirection by remember { mutableStateOf<androidx.compose.ui.focus.FocusDirection?>(null) }
     val fieldFocus = remember { FocusRequester() }
+    val navigation = remember { FocusRequester() }
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
-    Box(modifier) {
-        field(
-            Modifier.fillMaxWidth()
-                .focusRequester(fieldFocus)
+    val imeVisible = WindowInsets.isImeVisible
+    val finish: () -> Unit = {
+        keyboard?.hide()
+        focusManager.clearFocus(force = true)
+        editing = false
+        restoreNavigation = true
+    }
+    LaunchedEffect(editing) {
+        if (editing) {
+            withFrameNanos { }
+            fieldFocus.requestFocus()
+            keyboard?.show()
+        } else if (restoreNavigation) {
+            withFrameNanos { }
+            navigation.requestFocus()
+            restoreNavigation = false
+            exitDirection?.let { focusManager.moveFocus(it) }; exitDirection=null
+        }
+    }
+    // With the IME open Android consumes Back first. A further Back leaves edit
+    // mode here, rather than dismissing the form and losing its draft.
+    androidx.activity.compose.BackHandler(enabled = editing && !imeVisible, onBack = finish)
+    val shape = RoundedCornerShape(12.dp)
+    Box(modifier.then(if(navigationFocus && !editing) Modifier.themeFocusBorder(2.dp,shape) else Modifier)) {
+        CompositionLocalProvider(LocalFieldGateActive provides true, LocalFinishTvEdit provides finish) {
+            field(Modifier.fillMaxWidth().focusRequester(fieldFocus)
                 .focusProperties { canFocus = editing }
-                .onFocusChanged { if (!it.isFocused && editing) editing = false }
-                // Campo de uma linha. Cima e baixo saem dele, fecham o teclado e seguem a seta.
-                .onPreviewKeyEvent { ev ->
-                    if (ev.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    // Voltar fecha o teclado e o campo segue com o foco. Com o teclado aberto o OK vai para ele e nem chega aqui,
-                    // então este OK só chega com o teclado fechado, e abre de novo (antes a tecla não fazia nada).
-                    if (ev.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER) {
-                        keyboard?.show()
-                        return@onPreviewKeyEvent true
+                .onPreviewKeyEvent { event ->
+                    if(event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) false
+                    else when(event.nativeKeyEvent.keyCode) {
+                        android.view.KeyEvent.KEYCODE_BACK -> { if(!imeVisible) finish() else keyboard?.hide(); true }
+                        android.view.KeyEvent.KEYCODE_DPAD_CENTER -> { keyboard?.show(); true }
+                        android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_DPAD_DOWN -> {
+                            // No numeric stepping or cursor trap once the system keyboard closes.
+                            if(!imeVisible) {
+                                exitDirection=if(event.nativeKeyEvent.keyCode==android.view.KeyEvent.KEYCODE_DPAD_UP) androidx.compose.ui.focus.FocusDirection.Up else androidx.compose.ui.focus.FocusDirection.Down
+                                finish(); true
+                            } else false
+                        }
+                        else -> false
                     }
-                    val dir = when (ev.nativeKeyEvent.keyCode) {
-                        android.view.KeyEvent.KEYCODE_DPAD_DOWN -> androidx.compose.ui.focus.FocusDirection.Down
-                        android.view.KeyEvent.KEYCODE_DPAD_UP -> androidx.compose.ui.focus.FocusDirection.Up
-                        else -> return@onPreviewKeyEvent false
-                    }
-                    keyboard?.hide()
-                    editing = false
-                    focusManager.moveFocus(dir)
-                    true
-                },
-        )
-        if (!editing) Box(
-            Modifier.matchParentSize().clip(RoundedCornerShape(12.dp))
-                .then(label?.let { name -> Modifier.semantics { contentDescription = name } } ?: Modifier)
-                // Passa o foco direto ao campo no mesmo clique. Se o botão sumisse antes, o foco
-                // cairia em outro lugar e o campo nem chegaria a abrir.
-                .clickable(role = Role.Button, onClickLabel = "Digitar") {
-                    editing = true
-                    runCatching { fieldFocus.requestFocus() }
-                },
-        )
+                })
+        }
+        if(!editing) Box(Modifier.matchParentSize().clip(shape)
+            .focusRequester(navigation).onFocusChanged { navigationFocus=it.isFocused }
+            .then(label?.let { Modifier.semantics { contentDescription=it } } ?: Modifier)
+            .clickable(role=Role.Button,onClickLabel="Digitar") { editing=true })
     }
 }

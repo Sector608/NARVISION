@@ -318,7 +318,7 @@ fun CollectionImportDialog(
                 }
                 when (mode) {
                     "paste" -> TvTextFieldGate(Modifier.fillMaxWidth(), label = "Texto das coleções") { gate ->
-                        OutlinedTextField(
+                        com.joabtv.app.ui.common.TvFormField(
                             value = text, onValueChange = { text = it }, minLines = 4, maxLines = 8,
                             placeholder = { Text("Cole aqui o texto exportado do Nuvio ou do NARVISION", color = TextTertiary) },
                             colors = fieldColors, modifier = gate,
@@ -330,7 +330,7 @@ fun CollectionImportDialog(
                             color = TextSecondary, fontSize = 14.sp, lineHeight = 20.sp,
                         )
                         TvTextFieldGate(Modifier.fillMaxWidth(), label = "Link das coleções") { gate ->
-                            OutlinedTextField(
+                            com.joabtv.app.ui.common.TvFormField(
                                 value = url, onValueChange = { url = it }, singleLine = true,
                                 placeholder = { Text("https://exemplo.com/colecoes.json", color = TextTertiary) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),

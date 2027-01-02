@@ -376,7 +376,11 @@ fun MoviesNavigation(
                     navController.navigate(MoviesRoute.Detail.create(item.embedId, item.tmdbId, item.type))
                 }
                 if (isTV) com.joabtv.app.ui.tv.TvMyListScreen(onItemClick = { onListItem(movieCache[cacheKey(it.tmdbId, it.type)] ?: it) })
-                else MinhaListaScreen(onItemClick = onListItem)
+                else androidx.compose.foundation.layout.Column {
+                    var customSelected by remember { mutableStateOf(false) }
+                    com.joabtv.app.ui.common.TitleListsButton(onListItem,{customSelected=it})
+                    if(!customSelected) MinhaListaScreen(onItemClick = onListItem)
+                }
             }
 
             // Calendário de lançamentos. A TV tem tela própria, pensada para o controle.
@@ -992,9 +996,9 @@ private fun MinhaListaScreen(
 
     continueOptions?.let { h ->
         val item = rebuild(h.tmdbId, typeOf(h.type), h.title, h.posterUrl, "")
-        com.joabtv.app.ui.common.ContinueOptionsDialog(
+        com.joabtv.app.ui.tv.TvContinueOptions(
+            item = item,
             title = h.title, episode = h.lastEpisode,
-            imageUrl = recentArtwork[com.joabtv.app.data.local.posterKey(item)]?.imageUrl.orEmpty().ifBlank { item.backdropUrl },
             canMark = h.type != MediaType.SERIES.name || Regex("T\\d+:E\\d+", RegexOption.IGNORE_CASE).matches(h.lastEpisode),
             onDetails = { continueOptions = null; onItemClick(item) },
             onMark = { continueOptions = null; vm.completeContinue(h) },

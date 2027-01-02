@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.common
 
 import android.graphics.Bitmap
@@ -233,6 +234,9 @@ fun PosterCard(
     /** Tela do modelo de pôster (home, library, search, details ou collections, ver PosterLook). */
     screen: String = com.joabtv.app.data.poster.PosterLook.HOME,
 ) {
+    var actionsOpen by remember(item) { mutableStateOf(false) }
+    if(actionsOpen) TitleActionsDialog(item,{actionsOpen=false},{actionsOpen=false;onClick()},onLongClick)
+    val isTv=LocalIsTv.current
     val shape = posterShape ?: item.posterShape
     val art = rememberPosterArt(item, shape, screen)
     val visual = rememberPosterVisual(item, badge, typeBadge, showTag, plain = art.plain)
@@ -242,7 +246,7 @@ fun PosterCard(
             title = item.title,
             imageUrl = art.url,
             onClick = onClick,
-            onLongClick = onLongClick,
+            onLongClick = { if(isTv) com.joabtv.app.ui.tv.LongPressRelease.arm(); actionsOpen=true },
             modifier = Modifier.fillMaxWidth(),
             aspectRatio = PosterTemplate.aspectOf(shape),
             cleanPoster = true,

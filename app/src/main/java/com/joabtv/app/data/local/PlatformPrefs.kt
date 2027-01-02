@@ -72,7 +72,7 @@ internal val SCOPED_KEYS = listOf(
     "recent_searches", "ext_audio_v1", "sub_sync_v1", "pref_sub_auto_sync", "home_catalogs_v1", "sub_size", "sub_bg",
     "pref_audio", "pref_max_quality", "pref_hero_trailer", "trakt_v1",
     "home_layout_v1", "home_hero_v1", "pref_subtitle_on", "pref_sub_lang", "collections_v1",
-    "pref_auto_skip_intro", "pref_auto_skip_outro", "pref_theme", "pref_motion", "pref_menu_style", "pref_menu_addons", "pref_ui_size", "home_keep_v1", "home_seen_v1", "import_log_v1", "pref_auto_switch", "pref_source_timeout", "pref_auto_upgrade", "pref_debrid_cached_only", "pref_simkl_token", "pref_mdblist_key", "pref_wetrakr_key", "pref_publicmetadb_key", "pref_poster_template",
+    "title_lists_v1", "pref_auto_skip_intro", "pref_auto_skip_outro", "pref_theme", "pref_motion", "pref_menu_style", "pref_menu_addons", "pref_ui_size", "home_keep_v1", "home_seen_v1", "import_log_v1", "pref_auto_switch", "pref_source_timeout", "pref_auto_upgrade", "pref_debrid_cached_only", "pref_simkl_token", "pref_mdblist_key", "pref_wetrakr_key", "pref_publicmetadb_key", "pref_poster_template",
     "pref_poster_look", "pref_nuvio_keep", "pref_nuvio_keep_ask", "pref_nuvio_sugg_off", SOURCES_IN_PLAYER_KEY,
 )
 
@@ -145,6 +145,12 @@ class PlatformPrefs @Inject constructor(
 
     /** Chave já no escopo do perfil ativo. */
     private fun sk(key: String) = keyFor(key, _profileId.value)
+    private val titleListsRevision = kotlinx.coroutines.flow.MutableStateFlow(0)
+    var titleLists: List<TitleList>
+        get() = TitleLists.decode(prefs.getString(sk("title_lists_v1"), "[]") ?: "[]")
+        set(value) { prefs.edit().putString(sk("title_lists_v1"),TitleLists.encode(value)).apply();titleListsRevision.value++ }
+    val titleListsFlow: kotlinx.coroutines.flow.Flow<List<TitleList>> get() = kotlinx.coroutines.flow.combine(profileId,titleListsRevision) { _, _ -> titleLists }
+
 
     private fun readProfiles(): List<Profile> = runCatching {
         val arr = org.json.JSONArray(prefs.getString("profiles", "[]"))

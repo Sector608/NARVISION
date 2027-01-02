@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.settings
 
 import androidx.compose.foundation.background
@@ -115,7 +116,7 @@ fun DebridScreen(onBack: () -> Unit, viewModel: DebridViewModel = hiltViewModel(
                             iconTint = Accent,
                             title = "Usar debrid nos torrents",
                             sub = "Desligado, as fontes de torrent voltam a tocar por P2P",
-                            trailing = { Switch(checked = st.settings.enabled, onCheckedChange = viewModel::setEnabled, colors = debridSwitch()) },
+                            trailing = { com.joabtv.app.ui.common.TvRowSwitch(checked = st.settings.enabled, onCheckedChange = viewModel::setEnabled, colors = debridSwitch()) },
                             onClick = { viewModel.setEnabled(!st.settings.enabled) },
                         )
                     }
@@ -237,7 +238,7 @@ private fun ProviderCard(
                 )
             }
             if (keyOpen) {
-                OutlinedTextField(
+                com.joabtv.app.ui.common.TvFormField(
                     value = key, onValueChange = { key = it.trim() }, singleLine = true,
                     label = { Text("Chave da API do ${provider.label}") },
                     visualTransformation = PasswordVisualTransformation(),

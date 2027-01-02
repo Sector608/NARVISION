@@ -599,7 +599,7 @@ private fun LivePlayerChannelPanel(
                 }
                 if (filter != LiveBrowseFilter()) item { com.joabtv.app.ui.common.FilterChipPill("Limpar filtros", false, { onFilter(LiveBrowseFilter()) }) }
             }
-            if (searching || filter.query.isNotBlank()) OutlinedTextField(
+            if (searching || filter.query.isNotBlank()) com.joabtv.app.ui.common.TvFormField(
                 filter.query, { onFilter(filter.copy(query = it.take(100))) }, label = { Text("Canal ou programa") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).onFocusChanged { searchHasFocus = it.isFocused; onTyping(it.isFocused) },
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary, focusedBorderColor = Accent, unfocusedBorderColor = Border, cursorColor = Accent),

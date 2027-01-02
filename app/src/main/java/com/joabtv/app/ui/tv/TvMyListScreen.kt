@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.tv
 
 import androidx.compose.foundation.background
@@ -59,6 +60,7 @@ private fun TvMyListScreenBody(
     var filter by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf<Triple<String, String, () -> Unit>?>(null) }
     var continueOptions by remember { mutableStateOf<com.joabtv.app.data.local.entity.MovieHistoryEntity?>(null) }
+    var customSelected by remember { mutableStateOf(false) }
     val gs = rememberLazyGridState()
 
     fun type(raw: String) = runCatching { MediaType.valueOf(raw) }.getOrDefault(MediaType.MOVIE)
@@ -68,6 +70,7 @@ private fun TvMyListScreenBody(
     continueOptions?.let { h ->
         val item = stub(h.tmdbId, h.type, h.title, h.posterUrl, "")
         TvContinueOptions(
+                    item = item,
             title = h.title, episode = h.lastEpisode,
             canMark = h.type != MediaType.SERIES.name || Regex("T\\d+:E\\d+", RegexOption.IGNORE_CASE).matches(h.lastEpisode),
             onDetails = { continueOptions = null; onItemClick(item) },
@@ -102,8 +105,10 @@ private fun TvMyListScreenBody(
                 Column(Modifier.padding(top = 2.6.r).tvScrollTop { gs.animateScrollToItem(0) }) {
                     TvEyebrow("Biblioteca")
                     Text("Minha Lista", color = TextPrimary, fontSize = 2.6.rs, fontWeight = FontWeight.ExtraBold)
+                    com.joabtv.app.ui.common.TitleListsButton(onItemClick,{customSelected=it})
                 }
             }
+            if(customSelected) return@LazyVerticalGrid
             if (saved.isEmpty() && recent.isEmpty() && simkl.isEmpty()) {
                 item(span = full) {
                     Column(Modifier.fillMaxWidth().padding(top = 6.r), horizontalAlignment = Alignment.CenterHorizontally) {

@@ -13,7 +13,7 @@ class CyberpunkThemeTest {
         assertEquals(AppTheme.GRAPHITE, AppTheme.fromKey("unknown"))
         AppTheme.entries.forEach { assertEquals(it, AppTheme.fromKey(it.key)) }
         assertEquals("cyberpunk_neon", AppTheme.CYBERPUNK_NEON.key)
-        assertEquals("Cyberpunk Neon", AppTheme.CYBERPUNK_NEON.label)
+        assertEquals("Cyberpunk", AppTheme.CYBERPUNK_NEON.label)
     }
     @Test fun oldPalettesKeepTheirActionAndAccentColors() {
         assertEquals(Color(0xFFF5F5F5), paletteFor(AppTheme.GRAPHITE).primary)
@@ -25,8 +25,8 @@ class CyberpunkThemeTest {
     }
     @Test fun selectionAndFocusAreDistinctAndActionTextHasContrast() {
         val p = paletteFor(AppTheme.CYBERPUNK_NEON)
-        assertTrue(p.neon);assertEquals(Color(0xFFFF0090),p.accent)
-        assertEquals(Color(0xFFB80068),p.primary);assertEquals(Color.White,p.onPrimary)
+        assertTrue(p.neon);assertEquals(Color(0xFFFF00D4),p.accent)
+        assertEquals(Color(0xFFAC008F),p.primary);assertEquals(Color.White,p.onPrimary)
         assertEquals(Color(0xFF00E5FF),NeonSecondary);assertNotEquals(p.accent,NeonSecondary)
         fun luminance(c:Color):Double {
             fun channel(v:Float) = if(v<=.04045f)v.toDouble()/12.92 else ((v+.055)/1.055).pow(2.4)

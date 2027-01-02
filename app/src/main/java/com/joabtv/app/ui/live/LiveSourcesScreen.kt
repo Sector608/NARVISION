@@ -1,6 +1,7 @@
 // NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.live
 
+import com.joabtv.app.ui.common.tvToggleRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -102,7 +103,7 @@ fun LiveSourcesScreen(onBack: () -> Unit, viewModel: LiveSourcesViewModel = hilt
                         val count = st.channels.count { it.sourceId == s.id }
                         val acc = st.accounts[s.id]
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(BackgroundCard2).padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(BackgroundCard2).tvToggleRow { viewModel.setEnabled(s.id,!s.enabled) }.padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
@@ -119,7 +120,7 @@ fun LiveSourcesScreen(onBack: () -> Unit, viewModel: LiveSourcesViewModel = hilt
                                 )
                                 Text(parts.joinToString(" · "), color = TextTertiary, fontSize = 13.sp)
                             }
-                            Switch(
+                            com.joabtv.app.ui.common.TvRowSwitch(
                                 checked = s.enabled, onCheckedChange = { viewModel.setEnabled(s.id, it) },
                                 colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Accent, uncheckedThumbColor = TextTertiary, uncheckedTrackColor = BackgroundCard2, uncheckedBorderColor = Border),
                             )
@@ -133,7 +134,7 @@ fun LiveSourcesScreen(onBack: () -> Unit, viewModel: LiveSourcesViewModel = hilt
                         title = "Aba Ao vivo na barra",
                         sub = "Mostra os canais na barra de baixo",
                         trailing = {
-                            Switch(
+                            com.joabtv.app.ui.common.TvRowSwitch(
                                 checked = st.showInBar, onCheckedChange = viewModel::setShowInBar,
                                 colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Accent, uncheckedThumbColor = TextTertiary, uncheckedTrackColor = BackgroundCard2, uncheckedBorderColor = Border),
                             )
@@ -153,9 +154,9 @@ fun LiveSourcesScreen(onBack: () -> Unit, viewModel: LiveSourcesViewModel = hilt
                         com.joabtv.app.ui.common.FilterChipPill("Conta Xtream", kind == LiveSourceType.XTREAM, { kind = LiveSourceType.XTREAM })
                         com.joabtv.app.ui.common.FilterChipPill("Guia EPG", kind == LiveSourceType.EPG, { kind = LiveSourceType.EPG })
                     }
-                    OutlinedTextField(name, { name = it }, singleLine = true, label = { Text("Nome (opcional)") }, modifier = Modifier.fillMaxWidth(), colors = fieldColors)
+                    com.joabtv.app.ui.common.TvFormField(name, { name = it }, singleLine = true, label = { Text("Nome (opcional)") }, modifier = Modifier.fillMaxWidth(), colors = fieldColors)
                     if (kind == LiveSourceType.EPG) {
-                        OutlinedTextField(
+                        com.joabtv.app.ui.common.TvFormField(
                             guide, { guide = it.trim() }, singleLine = true, label = { Text("Endereço do guia (XMLTV)") },
                             placeholder = { Text("https://exemplo.com/guia.xml.gz") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth(), colors = fieldColors,
@@ -169,11 +170,11 @@ fun LiveSourcesScreen(onBack: () -> Unit, viewModel: LiveSourcesViewModel = hilt
                             busy = ui.busy == "epg", busyLabel = "Carregando o guia…", enabled = (ui.busy == null || ui.busy == "epg") && guide.startsWith("http", true), compact = true,
                         )
                     } else if (kind == LiveSourceType.M3U) {
-                        OutlinedTextField(
+                        com.joabtv.app.ui.common.TvFormField(
                             url, { url = it.trim() }, singleLine = true, label = { Text("Endereço da lista (.m3u)") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth(), colors = fieldColors,
                         )
-                        OutlinedTextField(
+                        com.joabtv.app.ui.common.TvFormField(
                             epg, { epg = it.trim() }, singleLine = true, label = { Text("Guia XMLTV (opcional)") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth(), colors = fieldColors,
                         )
@@ -182,12 +183,12 @@ fun LiveSourcesScreen(onBack: () -> Unit, viewModel: LiveSourcesViewModel = hilt
                             busy = ui.busy == "m3u", busyLabel = "Carregando canais…", enabled = (ui.busy == null || ui.busy == "m3u") && url.startsWith("http", true), compact = true,
                         )
                     } else {
-                        OutlinedTextField(
+                        com.joabtv.app.ui.common.TvFormField(
                             server, { server = it.trim() }, singleLine = true, label = { Text("Servidor (com a porta)") }, placeholder = { Text("http://servidor.com:8080") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth(), colors = fieldColors,
                         )
-                        OutlinedTextField(user, { user = it.trim() }, singleLine = true, label = { Text("Usuário") }, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth(), colors = fieldColors)
-                        OutlinedTextField(
+                        com.joabtv.app.ui.common.TvFormField(user, { user = it.trim() }, singleLine = true, label = { Text("Usuário") }, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth(), colors = fieldColors)
+                        com.joabtv.app.ui.common.TvFormField(
                             pass, { pass = it }, singleLine = true, label = { Text("Senha") }, visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth(), colors = fieldColors,
                         )

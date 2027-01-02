@@ -118,14 +118,14 @@ fun StreamFormatScreen(onBack: () -> Unit, viewModel: StreamFormatViewModel = hi
                 }
                 if (custom) {
                                 item {
-                    TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> OutlinedTextField(
+                    TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> com.joabtv.app.ui.common.TvFormField(
                         name, { name = it.take(StreamTemplateEngine.MAX_TEMPLATE) }, label = { Text("Nome") },
                         modifier = gate, minLines = 3, maxLines = 8, colors = formatTextColors(),
                         isError = nameOut.error != null, supportingText = nameOut.error?.let { { Text(it, color = Danger) } },
                     ) }
                 }
                 item {
-                    TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> OutlinedTextField(
+                    TvTextFieldGate(Modifier.fillMaxWidth()) { gate -> com.joabtv.app.ui.common.TvFormField(
                         description, { description = it.take(StreamTemplateEngine.MAX_TEMPLATE) }, label = { Text("Descrição") },
                         modifier = gate, minLines = 6, maxLines = 16, colors = formatTextColors(),
                         isError = descOut.error != null, supportingText = descOut.error?.let { { Text(it, color = Danger) } },

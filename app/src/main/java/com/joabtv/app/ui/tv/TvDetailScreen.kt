@@ -484,16 +484,20 @@ private fun TvHint(text: String) {
  * Painel lateral do webOS (.side-panel) numa janela própria, que prende o foco do controle até
  * fechar. Voltar fecha.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TvSourcePanel(title: String, sub: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val touch = !com.joabtv.app.ui.common.LocalIsTv.current
+    androidx.compose.runtime.CompositionLocalProvider(LocalTouchPanelRem provides (if(touch) 13.5f else null)) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(
+        androidx.compose.runtime.SideEffect { LongPressRelease.focusTransferred() }
+        BoxWithConstraints(
             // Painel aberto por segurar OK. O OK que já vinha apertado não pode disparar o primeiro botão ao soltar.
-            Modifier.fillMaxSize().ignoreHeldOk().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = .15f), Color.Black.copy(alpha = .7f)))),
+            Modifier.fillMaxSize().then(if(touch) Modifier.windowInsetsPadding(WindowInsets.safeDrawing) else Modifier).guardLongPressRelease().ignoreHeldOk().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = .15f), Color.Black.copy(alpha = .7f)))),
             contentAlignment = Alignment.CenterEnd,
         ) {
             Column(
-                Modifier.fillMaxHeight().width(42.r).background(PanelBackground)
+                Modifier.fillMaxHeight().width(if(touch) minOf(504.dp,(maxWidth-16.dp).coerceAtLeast(1.dp)) else 42.r).background(PanelBackground)
                     .border(1.dp, Border, RoundedCornerShape(0))
                     .verticalScroll(rememberScrollState())
                     .padding(start = 2.r, end = 2.r, top = 2.3.r, bottom = 3.r),
@@ -505,6 +509,7 @@ fun TvSourcePanel(title: String, sub: String, onDismiss: () -> Unit, content: @C
             }
         }
     }
+}
 }
 
 /** Filmografia do ator por cima do detalhe (.person-overlay). */

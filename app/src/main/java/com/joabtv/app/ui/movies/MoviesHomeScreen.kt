@@ -516,9 +516,9 @@ private fun HomeSectionsTab(
     }
     continueOptions?.let { item ->
         val episode = state.continueEpisode[item.tmdbId].orEmpty()
-        com.joabtv.app.ui.common.ContinueOptionsDialog(
+        com.joabtv.app.ui.tv.TvContinueOptions(
+            item = item,
             title = item.title, episode = episode,
-            imageUrl = state.continueArtwork[com.joabtv.app.data.local.posterKey(item)]?.imageUrl.orEmpty().ifBlank { item.backdropUrl },
             canMark = item.type != MediaType.SERIES || Regex("T\\d+:E\\d+", RegexOption.IGNORE_CASE).matches(episode),
             onDetails = { continueOptions = null; onItemClick(item) },
             onMark = { continueOptions = null; viewModel.completeContinue(item, episode) },

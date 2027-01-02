@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.settings
 
 import androidx.compose.material.icons.filled.TouchApp
@@ -232,7 +233,7 @@ fun AddonSiteConfig(
             note?.let { Text(it, color = LiveRed, fontSize = 12.sp, fontFamily = ManropeFontFamily) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 com.joabtv.app.ui.common.TvTextFieldGate(Modifier.weight(1f)) { gate ->
-                    OutlinedTextField(
+                    com.joabtv.app.ui.common.TvFormField(
                         value = typed,
                         onValueChange = { typed = it; note = null },
                         singleLine = true,

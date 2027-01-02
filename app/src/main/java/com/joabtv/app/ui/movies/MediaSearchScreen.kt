@@ -1,3 +1,4 @@
+// NARVISION: modificado/adicionado por Sector608 ao derivar do JOTV (base 33f46eb).
 package com.joabtv.app.ui.movies
 
 import androidx.compose.foundation.background
@@ -338,6 +339,7 @@ private fun SearchPill(
     /** TV. Tecla Pesquisar do teclado do sistema. */
     onSearch: () -> Unit = {},
 ) {
+    val finishTvEdit = com.joabtv.app.ui.common.LocalFinishTvEdit.current
     val src = remember { MutableInteractionSource() }
     val focused by src.collectIsFocusedAsState()
     val borderColor = if (focused) Accent else Border
@@ -383,7 +385,7 @@ private fun SearchPill(
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                     imeAction = ImeAction.Search,
                 ),
-                keyboardActions = if (tv) KeyboardActions(onSearch = { onSearch() }) else KeyboardActions.Default,
+                keyboardActions = if (tv) KeyboardActions(onSearch = { finishTvEdit(); onSearch() }) else KeyboardActions.Default,
                 modifier = Modifier.fillMaxWidth().then(fieldModifier),
             )
         }

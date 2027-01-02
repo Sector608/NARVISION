@@ -315,6 +315,7 @@ private fun TvHomeScreenBody(
             }
             rowOptions?.let { (item, row) ->
                 TvRowOptions(
+                    item = item,
                     title = item.title, rowTitle = row.displayTitle,
                     onDetails = { rowOptions = null; onItemClick(item) },
                     onHide = {
@@ -329,6 +330,7 @@ private fun TvHomeScreenBody(
             continueOptions?.let { item ->
                 val episode = state.continueEpisode[item.tmdbId].orEmpty()
                 TvContinueOptions(
+                    item = item,
                     title = item.title, episode = episode,
                     canMark = item.type != MediaType.SERIES || Regex("T\\d+:E\\d+", RegexOption.IGNORE_CASE).matches(episode),
                     onDetails = { continueOptions = null; onItemClick(item) },
@@ -745,7 +747,7 @@ private fun PosterRail(
                 item = item, onClick = { onItemClick(item) }, width = tvPosterWidth.forShape(rowShape),
                 progress = progress?.get(item.tmdbId), subtitle = subs?.get(item.tmdbId), badge = badges?.get(item.tmdbId),
                 onFocus = { onFocus(item) }, qualityNeighbors = { items.subList(index + 1, minOf(items.size, index + 8)) },
-                posterShape = rowShape, onLongClick = onLongClick?.let { f -> { f(item) } },
+                posterShape = rowShape, existingMenu = true, onLongClick = onLongClick?.let { f -> { f(item) } },
             )
         }
         if (seeAll != null) item(key = "seeAll") { SeeAllCard(seeAll) }

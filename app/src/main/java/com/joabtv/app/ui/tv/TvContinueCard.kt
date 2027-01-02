@@ -37,6 +37,8 @@ fun TvContinueCard(
     onFocus: () -> Unit = {},
     onLongClick: (() -> Unit)? = null,
 ) {
+    var actionsOpen by remember(item) { mutableStateOf(false) }
+    if(actionsOpen) com.joabtv.app.ui.common.TitleActionsDialog(item,{actionsOpen=false},{actionsOpen=false;onClick()},onLongClick)
     var focused by remember { mutableStateOf(false) }
     val scale = tvFocusScaleState(focused, 1.04f)
     val shape = RoundedCornerShape(0.9.r)
@@ -47,7 +49,7 @@ fun TvContinueCard(
         Modifier.width(26.r).aspectRatio(16f / 9f).tvFocusLayer(scale, cached = true)
             .shadow(if (focused) 1.2.r else 0.r, shape).clip(shape).background(BackgroundCard)
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
-            .tvClick(onClick, onLongClick)
+            .tvClick(onClick, {LongPressRelease.arm();if(onLongClick!=null)onLongClick() else actionsOpen=true})
             .then(if (focused) Modifier.themeFocusBorder(0.22.r, shape) else Modifier),
     ) {
         AsyncImage(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { failed = true })
